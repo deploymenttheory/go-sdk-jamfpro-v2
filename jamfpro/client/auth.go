@@ -314,6 +314,7 @@ func SetupAuthentication(restyClient *resty.Client, authConfig *config.AuthConfi
 		if settings.HTTPTransport != nil {
 			authClient.SetTransport(settings.HTTPTransport)
 		}
+		authClient.SetCookies(settings.CustomCookies)
 	}
 
 	tokenManager := &bearerTokenManager{

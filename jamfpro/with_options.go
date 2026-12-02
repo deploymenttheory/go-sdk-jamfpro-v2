@@ -104,6 +104,14 @@ func WithGlobalHeaders(headers map[string]string) ClientOption {
 	}
 }
 
+// WithCustomCookies adds cookies to every outgoing request, token requests included.
+func WithCustomCookies(cookies ...*http.Cookie) ClientOption {
+	return func(s *client.TransportSettings) error {
+		s.CustomCookies = append(s.CustomCookies, cookies...)
+		return nil
+	}
+}
+
 // WithProxy sets an HTTP proxy for all requests.
 func WithProxy(proxyURL string) ClientOption {
 	return func(s *client.TransportSettings) error {

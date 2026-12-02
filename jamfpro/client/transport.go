@@ -179,6 +179,7 @@ func NewTransport(authConfig *config.AuthConfig, opts ...ClientOption) (*Transpo
 	for k, v := range settings.GlobalHeaders {
 		restyClient.SetHeader(k, v)
 	}
+	restyClient.SetCookies(settings.CustomCookies)
 
 	// Build optional concurrency semaphore.
 	var sem *semaphore

@@ -1,9 +1,12 @@
 package client
 
 import (
+	"context"
 	"crypto/tls"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
+	"sync"
 	"testing"
 	"time"
 
@@ -92,6 +95,32 @@ func TestNewTransport_UserAgent_GlobalHeaders(t *testing.T) {
 	assert.Equal(t, "custom/1.0", tr.userAgent)
 	assert.Equal(t, "a", tr.globalHeaders["A"])
 	assert.Equal(t, "b", tr.globalHeaders["B"])
+}
+
+func TestNewTransport_CustomCookies(t *testing.T) {
+	var got sync.Map // request path -> cookie value
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if c, err := r.Cookie("jpro-ingress"); err == nil {
+			got.Store(r.URL.Path, c.Value)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"access_token":"test-token","expires_in":3600}`))
+	}))
+	defer srv.Close()
+	cfg := &config.AuthConfig{InstanceDomain: srv.URL, AuthMethod: constants.AuthMethodOAuth2, ClientID: "c", ClientSecret: "s"}
+	tr, err := NewTransport(cfg, func(s *TransportSettings) error {
+		s.CustomCookies = []*http.Cookie{{Name: "jpro-ingress", Value: "abc"}}
+		return nil
+	})
+	require.NoError(t, err)
+
+	_, err = tr.NewRequest(context.Background()).Get("/api/v1/jamf-pro-version")
+	require.NoError(t, err)
+
+	for _, path := range []string{"/api/v1/oauth/token", "/api/v1/jamf-pro-version"} {
+		value, _ := got.Load(path)
+		assert.Equal(t, "abc", value, path)
+	}
 }
 
 func TestNewTransport_TLSAndProxyOptions(t *testing.T) {
