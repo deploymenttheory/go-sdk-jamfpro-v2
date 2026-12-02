@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.0](https://github.com/deploymenttheory/go-sdk-jamfpro-v2/compare/v0.18.0...v0.19.0) (2026-12-02)
+
+
+### Features
+
+* **client:** add custom cookies option ([93547a4](https://github.com/deploymenttheory/go-sdk-jamfpro-v2/commit/93547a498a25daef71ad45cb78406092a0a7679e))
+* **client:** add custom cookies option ([93b4868](https://github.com/deploymenttheory/go-sdk-jamfpro-v2/commit/93b48685b416723b18b22cf7b5911f1116e47ca7))
+* **client:** add Jamf Platform gateway auth ([f3eaa53](https://github.com/deploymenttheory/go-sdk-jamfpro-v2/commit/f3eaa5359e1821c1f3fa353266838d2392a12614))
+
 ## [0.18.0](https://github.com/deploymenttheory/go-sdk-jamfpro-v2/compare/v0.17.0...v0.18.0) (2026-11-20)
 
 
