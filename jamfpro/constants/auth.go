@@ -6,8 +6,9 @@ package constants
 
 // AuthMethod constants for the Jamf Pro authentication methods.
 const (
-	AuthMethodOAuth2 = "oauth2"
-	AuthMethodBasic  = "basic"
+	AuthMethodOAuth2   = "oauth2"
+	AuthMethodBasic    = "basic"
+	AuthMethodPlatform = "platform"
 )
 
 // ============================================================================
@@ -22,3 +23,6 @@ const (
 	EndpointInvalidateToken = "/api/v1/auth/invalidate-token"
 	EndpointKeepAliveToken  = "/api/v1/auth/keep-alive"
 )
+
+// EndpointPlatformToken is the token endpoint of the Jamf Platform gateway.
+const EndpointPlatformToken = "/auth/token"

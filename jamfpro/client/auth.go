@@ -76,6 +76,10 @@ func (h *bearerTokenManager) invalidate() error {
 		return nil
 	}
 
+	if h.auth.AuthMethod == constants.AuthMethodPlatform {
+		return fmt.Errorf("invalidate token: not supported with platform auth")
+	}
+
 	endpoint := strings.TrimSuffix(h.baseURL, "/") + constants.EndpointInvalidateToken
 
 	resp, err := h.authClient.R().
@@ -110,6 +114,10 @@ func (h *bearerTokenManager) keepAlive() error {
 		return fmt.Errorf("keep-alive: no active token")
 	}
 
+	if h.auth.AuthMethod == constants.AuthMethodPlatform {
+		return fmt.Errorf("keep-alive: not supported with platform auth")
+	}
+
 	endpoint := strings.TrimSuffix(h.baseURL, "/") + constants.EndpointKeepAliveToken
 
 	var result struct {
@@ -140,7 +148,30 @@ func (h *bearerTokenManager) keepAlive() error {
 }
 
 func (h *bearerTokenManager) fetchOAuth2() (string, time.Time, error) {
-	endpoint := strings.TrimSuffix(h.baseURL, "/") + constants.EndpointOAuthToken
+	return h.fetchClientCredentials(constants.EndpointOAuthToken)
+}
+
+func (h *bearerTokenManager) fetchPlatform() (string, time.Time, error) {
+	return h.fetchClientCredentials(constants.EndpointPlatformToken)
+}
+
+// platformPath maps a Jamf Pro path into the namespace the Jamf Platform
+// gateway serves it under: /api/... becomes /pro/... and /JSSResource...
+// becomes /proclassic... Any other path is returned unchanged.
+func platformPath(path string) string {
+	if after, ok := strings.CutPrefix(path, "/JSSResource"); ok {
+		return "/proclassic" + after
+	}
+	if after, ok := strings.CutPrefix(path, "/api/"); ok {
+		return "/pro/" + after
+	}
+	return path
+}
+
+// fetchClientCredentials exchanges the client ID and secret for a bearer token
+// at tokenPath. Jamf Pro and the Jamf Platform gateway use the same exchange.
+func (h *bearerTokenManager) fetchClientCredentials(tokenPath string) (string, time.Time, error) {
+	endpoint := strings.TrimSuffix(h.baseURL, "/") + tokenPath
 
 	data := url.Values{}
 	data.Set("client_id", h.auth.ClientID)
@@ -283,6 +314,7 @@ func SetupAuthentication(restyClient *resty.Client, authConfig *config.AuthConfi
 		if settings.HTTPTransport != nil {
 			authClient.SetTransport(settings.HTTPTransport)
 		}
+		authClient.SetCookies(settings.CustomCookies)
 	}
 
 	tokenManager := &bearerTokenManager{
@@ -299,6 +331,20 @@ func SetupAuthentication(restyClient *resty.Client, authConfig *config.AuthConfi
 		tokenManager.fetchFn = tokenManager.fetchOAuth2
 	case constants.AuthMethodBasic:
 		tokenManager.fetchFn = tokenManager.fetchBasic
+	case constants.AuthMethodPlatform:
+		tokenManager.fetchFn = tokenManager.fetchPlatform
+		// The gateway does not serve every Jamf Pro endpoint; one it does not
+		// route answers 403.
+		restyClient.AddRequestMiddleware(func(_ *resty.Client, r *resty.Request) error {
+			r.URL = platformPath(r.URL)
+			return nil
+		})
+		if authConfig.TenantID != "" {
+			restyClient.SetHeader("X-Tenant-Id", authConfig.TenantID)
+		}
+		if authConfig.EnvironmentID != "" {
+			restyClient.SetHeader("X-Environment-Id", authConfig.EnvironmentID)
+		}
 	default:
 		return nil, fmt.Errorf("unsupported auth method: %q", authConfig.AuthMethod)
 	}

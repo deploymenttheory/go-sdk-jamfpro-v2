@@ -72,6 +72,7 @@ The SDK obtains a bearer token at startup and refreshes it automatically before 
 
 - **OAuth2:** `POST /api/v1/oauth/token` (client credentials)
 - **Basic:** `POST /api/v1/auth/token` (username/password exchanged for token)
+- **Platform:** `POST /auth/token` on the Jamf Platform gateway (client credentials). Requests go through the gateway, which serves `/api/...` as `/pro/...` and `/JSSResource/...` as `/proclassic/...`; the SDK rewrites the paths. The gateway does not serve every Jamf Pro endpoint, and token invalidation and keep-alive are not available.
 
 No application code is required for refresh; it is handled inside the transport.
 
@@ -82,7 +83,7 @@ No application code is required for refresh; it is handled inside the transport.
 Required:
 
 - `INSTANCE_DOMAIN` — Jamf Pro base URL (e.g. `https://your-instance.jamfcloud.com`)
-- `AUTH_METHOD` — `oauth2` or `basic`
+- `AUTH_METHOD` — `oauth2`, `basic` or `platform`
 
 For OAuth2:
 
@@ -93,6 +94,12 @@ For Basic:
 
 - `BASIC_AUTH_USERNAME`
 - `BASIC_AUTH_PASSWORD`
+
+For Platform (`INSTANCE_DOMAIN` is the regional gateway URL, e.g. `https://us.api.jamfcloud.com`):
+
+- `CLIENT_ID`
+- `CLIENT_SECRET`
+- `TENANT_ID` or `ENVIRONMENT_ID` — the level the API integration was created at; set neither for an organization-scoped integration
 
 Optional:
 
@@ -152,6 +159,8 @@ jamfClient, err := jamfpro.NewClient(authConfig)
 ```
 
 For Basic auth use `"auth_method": "basic"` with `basic_auth_username` and `basic_auth_password`.
+
+For Platform auth use `"auth_method": "platform"` with `client_id`, `client_secret` and, where the integration is scoped to one, `tenant_id` or `environment_id`.
 
 **When to use:** Local development or per-developer configuration.
 
@@ -224,7 +233,7 @@ jamfClient, err := jamfpro.NewClient(authConfig, jamfpro.WithLogger(zapLogger))
 
 - Invalid or expired OAuth2 client ID/secret or Basic username/password
 - Wrong `INSTANCE_DOMAIN` (e.g. missing `https://`, or wrong tenant)
-- `AUTH_METHOD` typo (must be `oauth2` or `basic`)
+- `AUTH_METHOD` typo (must be `oauth2`, `basic` or `platform`)
 
 **Check:**
 

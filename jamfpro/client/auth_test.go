@@ -30,6 +30,9 @@ func TestAuthConfig_Validate(t *testing.T) {
 		{"basic missing username", &config.AuthConfig{InstanceDomain: "https://x.com", AuthMethod: constants.AuthMethodBasic, Password: "p"}, "username and password"},
 		{"basic missing password", &config.AuthConfig{InstanceDomain: "https://x.com", AuthMethod: constants.AuthMethodBasic, Username: "u"}, "username and password"},
 		{"basic ok", &config.AuthConfig{InstanceDomain: "https://x.com", AuthMethod: constants.AuthMethodBasic, Username: "u", Password: "p"}, ""},
+		{"platform missing client_secret", &config.AuthConfig{InstanceDomain: "https://x.com", AuthMethod: constants.AuthMethodPlatform, ClientID: "c"}, "client_id and client_secret"},
+		{"platform both scopes", &config.AuthConfig{InstanceDomain: "https://x.com", AuthMethod: constants.AuthMethodPlatform, ClientID: "c", ClientSecret: "s", TenantID: "t", EnvironmentID: "e"}, "mutually exclusive"},
+		{"platform ok", &config.AuthConfig{InstanceDomain: "https://x.com", AuthMethod: constants.AuthMethodPlatform, ClientID: "c", ClientSecret: "s", TenantID: "t"}, ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -117,6 +120,49 @@ func TestSetupAuthentication_Basic(t *testing.T) {
 	holder, err := SetupAuthentication(restyClient, cfg, logger, nil)
 	require.NoError(t, err)
 	require.NotNil(t, holder)
+}
+
+func TestSetupAuthentication_Platform(t *testing.T) {
+	var got []*http.Request
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/auth/token" && r.Method == http.MethodPost {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"access_token":"tok-platform","expires_in":3600}`))
+			return
+		}
+		got = append(got, r)
+	}))
+	defer srv.Close()
+
+	cfg := &config.AuthConfig{
+		InstanceDomain: srv.URL,
+		AuthMethod:     constants.AuthMethodPlatform,
+		ClientID:       "cid",
+		ClientSecret:   "secret",
+		EnvironmentID:  "env-1",
+	}
+	restyClient := resty.New()
+	restyClient.SetBaseURL(srv.URL)
+
+	holder, err := SetupAuthentication(restyClient, cfg, zap.NewNop(), nil)
+	require.NoError(t, err)
+
+	_, err = restyClient.R().Get("/api/v1/jamf-pro-version")
+	require.NoError(t, err)
+	_, err = restyClient.R().Get("/JSSResource/policies/id/1")
+	require.NoError(t, err)
+
+	require.Len(t, got, 2)
+	assert.Equal(t, "/pro/v1/jamf-pro-version", got[0].URL.Path)
+	assert.Equal(t, "/proclassic/policies/id/1", got[1].URL.Path)
+	for _, r := range got {
+		assert.Equal(t, "Bearer tok-platform", r.Header.Get("Authorization"))
+		assert.Equal(t, "env-1", r.Header.Get("X-Environment-Id"))
+		assert.Empty(t, r.Header.Get("X-Tenant-Id"))
+	}
+
+	assert.ErrorContains(t, holder.invalidate(), "not supported with platform auth")
+	assert.ErrorContains(t, holder.keepAlive(), "not supported with platform auth")
 }
 
 func TestSetupAuthentication_InvalidMethod(t *testing.T) {

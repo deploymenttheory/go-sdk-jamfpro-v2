@@ -46,6 +46,9 @@ type TransportSettings struct {
 	// GlobalHeaders are added to every outgoing request.
 	GlobalHeaders map[string]string
 
+	// CustomCookies are sent with every outgoing request, token requests included.
+	CustomCookies []*http.Cookie
+
 	// ProxyURL sets an HTTP proxy for all requests when non-empty.
 	ProxyURL string
 
