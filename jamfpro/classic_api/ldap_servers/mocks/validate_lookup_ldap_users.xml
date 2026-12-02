@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ldap_users>
+  <size>1</size>
+  <ldap_user>
+    <username>jdoe</username>
+  </ldap_user>
+</ldap_users>

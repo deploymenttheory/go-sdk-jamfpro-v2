@@ -138,3 +138,26 @@ func (s *UsersInventory) DeleteByIDV1(ctx context.Context, id string) (*resty.Re
 
 	return resp, nil
 }
+
+// RecalculateSmartGroupsByIDV1 recalculates smart group membership for the specified user and returns the number of smart groups the user is in.
+// URL: POST /api/v1/users/{id}/recalculate-smart-groups
+// https://developer.jamf.com/jamf-pro/reference/post_v1-users-id-recalculate-smart-groups
+func (s *UsersInventory) RecalculateSmartGroupsByIDV1(ctx context.Context, id string) (*RecalculateSmartGroupsResponse, *resty.Response, error) {
+	if id == "" {
+		return nil, nil, fmt.Errorf("user ID is required")
+	}
+
+	endpoint := fmt.Sprintf("%s/%s/recalculate-smart-groups", constants.EndpointJamfProUsersInventoryV1, id)
+
+	var result RecalculateSmartGroupsResponse
+
+	resp, err := s.client.NewRequest(ctx).
+		SetHeader("Accept", constants.ApplicationJSON).
+		SetResult(&result).
+		Post(endpoint)
+	if err != nil {
+		return nil, resp, err
+	}
+
+	return &result, resp, nil
+}

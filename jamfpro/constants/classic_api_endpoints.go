@@ -41,6 +41,7 @@ const (
 	EndpointClassicMobileDevices                     = "/JSSResource/mobiledevices"
 	EndpointClassicNetworkSegments                   = "/JSSResource/networksegments"
 	EndpointClassicPatchExternalSources              = "/JSSResource/patchexternalsources"
+	EndpointClassicPatchPolicies                     = "/JSSResource/patchpolicies"
 	EndpointClassicPolicies                          = "/JSSResource/policies"
 	EndpointClassicPrinters                          = "/JSSResource/printers"
 	EndpointClassicRemoveableMacAddresses            = "/JSSResource/removablemacaddresses"

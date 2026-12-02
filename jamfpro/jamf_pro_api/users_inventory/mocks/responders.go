@@ -45,3 +45,11 @@ func (m *UsersInventoryMock) RegisterListUsersErrorMock() {
 func (m *UsersInventoryMock) RegisterCreateUserConflictMock() {
 	m.RegisterError("POST", "/api/v1/users", 409, "error_conflict.json", "")
 }
+
+func (m *UsersInventoryMock) RegisterRecalculateSmartGroupsMock() {
+	m.Register("POST", "/api/v1/users/1/recalculate-smart-groups", 200, "validate_recalculate_smart_groups.json")
+}
+
+func (m *UsersInventoryMock) RegisterRecalculateSmartGroupsNotFoundMock() {
+	m.RegisterError("POST", "/api/v1/users/999/recalculate-smart-groups", 404, "error_not_found.json", "")
+}

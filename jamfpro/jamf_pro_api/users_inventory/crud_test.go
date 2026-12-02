@@ -182,3 +182,37 @@ func TestUnit_UsersInventory_DeleteByIDV1_EmptyID(t *testing.T) {
 	assert.Nil(t, resp)
 	assert.Contains(t, err.Error(), "user ID is required")
 }
+
+func TestUnit_UsersInventory_RecalculateSmartGroupsByIDV1_Success(t *testing.T) {
+	svc, mock := setupMockService(t)
+	mock.RegisterRecalculateSmartGroupsMock()
+
+	result, resp, err := svc.RecalculateSmartGroupsByIDV1(context.Background(), "1")
+	require.NoError(t, err)
+	require.NotNil(t, result)
+	require.NotNil(t, resp)
+
+	assert.Equal(t, 200, resp.StatusCode())
+	assert.Equal(t, 3, result.Count)
+}
+
+func TestUnit_UsersInventory_RecalculateSmartGroupsByIDV1_EmptyID(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.RecalculateSmartGroupsByIDV1(context.Background(), "")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "user ID is required")
+}
+
+func TestUnit_UsersInventory_RecalculateSmartGroupsByIDV1_NotFound(t *testing.T) {
+	svc, mock := setupMockService(t)
+	mock.RegisterRecalculateSmartGroupsNotFoundMock()
+
+	result, resp, err := svc.RecalculateSmartGroupsByIDV1(context.Background(), "999")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	require.NotNil(t, resp)
+	assert.Equal(t, 404, resp.StatusCode())
+}
