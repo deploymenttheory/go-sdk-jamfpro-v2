@@ -284,3 +284,96 @@ func TestAcceptance_LDAPServers_validation_errors(t *testing.T) {
 		assert.Contains(t, err.Error(), "LDAP server name is required")
 	})
 }
+
+// =============================================================================
+// TestAcceptance_LDAPServers_lookups runs all six lookups against the first
+// LDAP server on the tenant, using a term that matches nothing.
+// =============================================================================
+
+func TestAcceptance_LDAPServers_lookups(t *testing.T) {
+	acc.RequireClient(t)
+
+	svc := acc.Client.ClassicAPI.LdapServers
+	ctx := context.Background()
+
+	listCtx, listCancel := context.WithTimeout(ctx, acc.Config.RequestTimeout)
+	defer listCancel()
+
+	list, _, err := svc.List(listCtx)
+	require.NoError(t, err, "List should not return an error")
+	require.NotNil(t, list)
+	if len(list.Results) == 0 {
+		t.Skip("No LDAP servers on the tenant")
+	}
+
+	serverID := list.Results[0].ID
+	serverName := list.Results[0].Name
+	const term = "sdkv2-acc-nonexistent"
+
+	t.Run("LookupUsersByID", func(t *testing.T) {
+		c, cancel := context.WithTimeout(ctx, acc.Config.RequestTimeout)
+		defer cancel()
+
+		result, resp, err := svc.LookupUsersByID(c, serverID, term)
+		require.NoError(t, err)
+		require.NotNil(t, result)
+		assert.Equal(t, 200, resp.StatusCode())
+		assert.GreaterOrEqual(t, result.Size, 0)
+	})
+
+	t.Run("LookupGroupsByID", func(t *testing.T) {
+		c, cancel := context.WithTimeout(ctx, acc.Config.RequestTimeout)
+		defer cancel()
+
+		result, resp, err := svc.LookupGroupsByID(c, serverID, term)
+		require.NoError(t, err)
+		require.NotNil(t, result)
+		assert.Equal(t, 200, resp.StatusCode())
+		assert.GreaterOrEqual(t, result.Size, 0)
+	})
+
+	t.Run("LookupGroupMembershipByID", func(t *testing.T) {
+		c, cancel := context.WithTimeout(ctx, acc.Config.RequestTimeout)
+		defer cancel()
+
+		result, resp, err := svc.LookupGroupMembershipByID(c, serverID, term, term)
+		require.NoError(t, err)
+		require.NotNil(t, result)
+		assert.Equal(t, 200, resp.StatusCode())
+		assert.GreaterOrEqual(t, result.Size, 0)
+	})
+
+	t.Run("LookupUsersByName", func(t *testing.T) {
+		c, cancel := context.WithTimeout(ctx, acc.Config.RequestTimeout)
+		defer cancel()
+
+		result, resp, err := svc.LookupUsersByName(c, serverName, term)
+		require.NoError(t, err)
+		require.NotNil(t, result)
+		assert.Equal(t, 200, resp.StatusCode())
+		assert.GreaterOrEqual(t, result.Size, 0)
+	})
+
+	t.Run("LookupGroupsByName", func(t *testing.T) {
+		c, cancel := context.WithTimeout(ctx, acc.Config.RequestTimeout)
+		defer cancel()
+
+		result, resp, err := svc.LookupGroupsByName(c, serverName, term)
+		require.NoError(t, err)
+		require.NotNil(t, result)
+		assert.Equal(t, 200, resp.StatusCode())
+		assert.GreaterOrEqual(t, result.Size, 0)
+	})
+
+	t.Run("LookupGroupMembershipByName", func(t *testing.T) {
+		c, cancel := context.WithTimeout(ctx, acc.Config.RequestTimeout)
+		defer cancel()
+
+		// A space and a comma check that path escaping survives the real transport.
+		result, resp, err := svc.LookupGroupMembershipByName(c, serverName, "sdkv2 acc group", term+","+term)
+		require.NoError(t, err)
+		require.NotNil(t, result)
+		assert.Equal(t, 200, resp.StatusCode())
+		assert.GreaterOrEqual(t, result.Size, 0)
+	})
+}

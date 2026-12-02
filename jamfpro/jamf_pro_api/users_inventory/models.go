@@ -45,3 +45,9 @@ type CreateUserResponse struct {
 	ID   string `json:"id"`
 	Href string `json:"href"`
 }
+
+// RecalculateSmartGroupsResponse is the response for RecalculateSmartGroupsByIDV1.
+// Jamf Pro API docs: https://developer.jamf.com/jamf-pro/reference/post_v1-users-id-recalculate-smart-groups
+type RecalculateSmartGroupsResponse struct {
+	Count int `json:"count"`
+}

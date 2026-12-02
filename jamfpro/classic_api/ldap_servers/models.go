@@ -129,3 +129,24 @@ type UserGroupMembershipMappings struct {
 	UserGroupMembershipUseLDAPCompare                bool   `xml:"user_group_membership_use_ldap_compare"`
 	MembershipScopingOptimization                    bool   `xml:"membership_scoping_optimization"`
 }
+
+// LookupUsersResponse is the response for the user and group membership lookups.
+type LookupUsersResponse struct {
+	XMLName xml.Name      `xml:"ldap_users"`
+	Size    int           `xml:"size"`
+	Entries []LookupEntry `xml:",any"`
+}
+
+// LookupGroupsResponse is the response for the group lookups.
+type LookupGroupsResponse struct {
+	XMLName xml.Name      `xml:"ldap_groups"`
+	Size    int           `xml:"size"`
+	Entries []LookupEntry `xml:",any"`
+}
+
+// LookupEntry is one user or group returned by an LDAP lookup.
+// Jamf does not document the fields of an entry, so the element is kept as raw XML.
+type LookupEntry struct {
+	XMLName  xml.Name
+	InnerXML string `xml:",innerxml"`
+}
