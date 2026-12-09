@@ -3,6 +3,7 @@ package ldap_servers
 import (
 	"context"
 	"fmt"
+	"net/url"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/client"
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/constants"
@@ -230,4 +231,182 @@ func (s *LdapServers) DeleteByName(ctx context.Context, name string) (*resty.Res
 	}
 
 	return resp, nil
+}
+
+// LookupUsersByID looks up users on the specified LDAP server by ID.
+// URL: GET /JSSResource/ldapservers/id/{id}/user/{user}
+// https://developer.jamf.com/jamf-pro/reference/findldapserveruserbyid
+func (s *LdapServers) LookupUsersByID(ctx context.Context, id int, user string) (*LookupUsersResponse, *resty.Response, error) {
+	if id <= 0 {
+		return nil, nil, fmt.Errorf("LDAP server ID must be a positive integer")
+	}
+
+	if user == "" {
+		return nil, nil, fmt.Errorf("user is required")
+	}
+
+	var result LookupUsersResponse
+
+	endpoint := fmt.Sprintf("%s/id/%d/user/%s", constants.EndpointClassicLDAPServers, id, url.PathEscape(user))
+
+	resp, err := s.client.NewRequest(ctx).
+		SetHeader("Accept", constants.ApplicationXML).
+		SetResult(&result).
+		Get(endpoint)
+
+	if err != nil {
+		return nil, resp, err
+	}
+
+	return &result, resp, nil
+}
+
+// LookupGroupsByID looks up groups on the specified LDAP server by ID.
+// URL: GET /JSSResource/ldapservers/id/{id}/group/{group}
+// https://developer.jamf.com/jamf-pro/reference/findldapservergroupbyid
+func (s *LdapServers) LookupGroupsByID(ctx context.Context, id int, group string) (*LookupGroupsResponse, *resty.Response, error) {
+	if id <= 0 {
+		return nil, nil, fmt.Errorf("LDAP server ID must be a positive integer")
+	}
+
+	if group == "" {
+		return nil, nil, fmt.Errorf("group is required")
+	}
+
+	var result LookupGroupsResponse
+
+	endpoint := fmt.Sprintf("%s/id/%d/group/%s", constants.EndpointClassicLDAPServers, id, url.PathEscape(group))
+
+	resp, err := s.client.NewRequest(ctx).
+		SetHeader("Accept", constants.ApplicationXML).
+		SetResult(&result).
+		Get(endpoint)
+
+	if err != nil {
+		return nil, resp, err
+	}
+
+	return &result, resp, nil
+}
+
+// LookupGroupMembershipByID looks up users in a group on the specified LDAP server by ID.
+// URL: GET /JSSResource/ldapservers/id/{id}/group/{group}/user/{user}
+// Multiple users may be given separated by commas.
+// https://developer.jamf.com/jamf-pro/reference/findldapservergroupuserbyid
+func (s *LdapServers) LookupGroupMembershipByID(ctx context.Context, id int, group, user string) (*LookupUsersResponse, *resty.Response, error) {
+	if id <= 0 {
+		return nil, nil, fmt.Errorf("LDAP server ID must be a positive integer")
+	}
+
+	if group == "" {
+		return nil, nil, fmt.Errorf("group is required")
+	}
+
+	if user == "" {
+		return nil, nil, fmt.Errorf("user is required")
+	}
+
+	var result LookupUsersResponse
+
+	endpoint := fmt.Sprintf("%s/id/%d/group/%s/user/%s", constants.EndpointClassicLDAPServers, id, url.PathEscape(group), url.PathEscape(user))
+
+	resp, err := s.client.NewRequest(ctx).
+		SetHeader("Accept", constants.ApplicationXML).
+		SetResult(&result).
+		Get(endpoint)
+
+	if err != nil {
+		return nil, resp, err
+	}
+
+	return &result, resp, nil
+}
+
+// LookupUsersByName looks up users on the specified LDAP server by name.
+// URL: GET /JSSResource/ldapservers/name/{name}/user/{user}
+// https://developer.jamf.com/jamf-pro/reference/findldapserveruserbyname
+func (s *LdapServers) LookupUsersByName(ctx context.Context, name, user string) (*LookupUsersResponse, *resty.Response, error) {
+	if name == "" {
+		return nil, nil, fmt.Errorf("LDAP server name is required")
+	}
+
+	if user == "" {
+		return nil, nil, fmt.Errorf("user is required")
+	}
+
+	var result LookupUsersResponse
+
+	endpoint := fmt.Sprintf("%s/name/%s/user/%s", constants.EndpointClassicLDAPServers, url.PathEscape(name), url.PathEscape(user))
+
+	resp, err := s.client.NewRequest(ctx).
+		SetHeader("Accept", constants.ApplicationXML).
+		SetResult(&result).
+		Get(endpoint)
+
+	if err != nil {
+		return nil, resp, err
+	}
+
+	return &result, resp, nil
+}
+
+// LookupGroupsByName looks up groups on the specified LDAP server by name.
+// URL: GET /JSSResource/ldapservers/name/{name}/group/{group}
+// https://developer.jamf.com/jamf-pro/reference/findldapservergroupbyname
+func (s *LdapServers) LookupGroupsByName(ctx context.Context, name, group string) (*LookupGroupsResponse, *resty.Response, error) {
+	if name == "" {
+		return nil, nil, fmt.Errorf("LDAP server name is required")
+	}
+
+	if group == "" {
+		return nil, nil, fmt.Errorf("group is required")
+	}
+
+	var result LookupGroupsResponse
+
+	endpoint := fmt.Sprintf("%s/name/%s/group/%s", constants.EndpointClassicLDAPServers, url.PathEscape(name), url.PathEscape(group))
+
+	resp, err := s.client.NewRequest(ctx).
+		SetHeader("Accept", constants.ApplicationXML).
+		SetResult(&result).
+		Get(endpoint)
+
+	if err != nil {
+		return nil, resp, err
+	}
+
+	return &result, resp, nil
+}
+
+// LookupGroupMembershipByName looks up users in a group on the specified LDAP server by name.
+// URL: GET /JSSResource/ldapservers/name/{name}/group/{group}/user/{user}
+// Multiple users may be given separated by commas.
+// https://developer.jamf.com/jamf-pro/reference/findldapservergroupuserbyname
+func (s *LdapServers) LookupGroupMembershipByName(ctx context.Context, name, group, user string) (*LookupUsersResponse, *resty.Response, error) {
+	if name == "" {
+		return nil, nil, fmt.Errorf("LDAP server name is required")
+	}
+
+	if group == "" {
+		return nil, nil, fmt.Errorf("group is required")
+	}
+
+	if user == "" {
+		return nil, nil, fmt.Errorf("user is required")
+	}
+
+	var result LookupUsersResponse
+
+	endpoint := fmt.Sprintf("%s/name/%s/group/%s/user/%s", constants.EndpointClassicLDAPServers, url.PathEscape(name), url.PathEscape(group), url.PathEscape(user))
+
+	resp, err := s.client.NewRequest(ctx).
+		SetHeader("Accept", constants.ApplicationXML).
+		SetResult(&result).
+		Get(endpoint)
+
+	if err != nil {
+		return nil, resp, err
+	}
+
+	return &result, resp, nil
 }

@@ -38,6 +38,7 @@ import (
 	classic_mobile_devices "github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/classic_api/mobile_devices"
 	classic_network_segments "github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/classic_api/network_segments"
 	classic_patch_external_sources "github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/classic_api/patch_external_sources"
+	classic_patch_policies "github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/classic_api/patch_policies"
 	classic_policies "github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/classic_api/policies"
 	classic_printers "github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/classic_api/printers"
 	classic_removeable_mac_addresses "github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/classic_api/removeable_mac_addresses"
@@ -230,6 +231,7 @@ type ClassicAPIClient struct {
 	MobileDevices                     *classic_mobile_devices.MobileDevices
 	NetworkSegments                   *classic_network_segments.NetworkSegments
 	PatchExternalSources              *classic_patch_external_sources.PatchExternalSources
+	PatchPolicies                     *classic_patch_policies.PatchPolicies
 	Policies                          *classic_policies.Policies
 	Printers                          *classic_printers.Printers
 	RemoveableMacAddresses            *classic_removeable_mac_addresses.RemoveableMacAddresses
@@ -429,6 +431,7 @@ func newClassicAPIClient(transport *client.Transport) *ClassicAPIClient {
 		MobileDevices:                     classic_mobile_devices.NewMobileDevices(transport),
 		NetworkSegments:                   classic_network_segments.NewNetworkSegments(transport),
 		PatchExternalSources:              classic_patch_external_sources.NewPatchExternalSources(transport),
+		PatchPolicies:                     classic_patch_policies.NewPatchPolicies(transport),
 		Policies:                          classic_policies.NewPolicies(transport),
 		Printers:                          classic_printers.NewPrinters(transport),
 		RemoveableMacAddresses:            classic_removeable_mac_addresses.NewRemoveableMacAddresses(transport),

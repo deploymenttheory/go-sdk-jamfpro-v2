@@ -326,3 +326,276 @@ func TestUnit_LdapServers_DeleteByName_EmptyName(t *testing.T) {
 	assert.Nil(t, resp)
 	assert.Contains(t, err.Error(), "LDAP server name is required")
 }
+
+// =============================================================================
+// LookupUsersByID
+// =============================================================================
+
+func TestUnit_LdapServers_LookupUsersByID_Success(t *testing.T) {
+	svc, mock := setupMockService(t)
+	mock.RegisterLookupUsersByIDMock()
+
+	result, resp, err := svc.LookupUsersByID(context.Background(), 1, "jdoe")
+	require.NoError(t, err)
+	require.NotNil(t, result)
+	require.NotNil(t, resp)
+
+	assert.Equal(t, 200, resp.StatusCode())
+	assert.Equal(t, 1, result.Size)
+	require.Len(t, result.Entries, 1)
+	assert.Equal(t, "ldap_user", result.Entries[0].XMLName.Local)
+	assert.Contains(t, result.Entries[0].InnerXML, "<username>jdoe</username>")
+}
+
+func TestUnit_LdapServers_LookupUsersByID_ZeroID(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.LookupUsersByID(context.Background(), 0, "jdoe")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "LDAP server ID must be a positive integer")
+}
+
+func TestUnit_LdapServers_LookupUsersByID_EmptyUser(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.LookupUsersByID(context.Background(), 1, "")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "user is required")
+}
+
+// =============================================================================
+// LookupGroupsByID
+// =============================================================================
+
+func TestUnit_LdapServers_LookupGroupsByID_Success(t *testing.T) {
+	svc, mock := setupMockService(t)
+	mock.RegisterLookupGroupsByIDMock()
+
+	result, resp, err := svc.LookupGroupsByID(context.Background(), 1, "Staff")
+	require.NoError(t, err)
+	require.NotNil(t, result)
+	require.NotNil(t, resp)
+
+	assert.Equal(t, 200, resp.StatusCode())
+	assert.Equal(t, 1, result.Size)
+	require.Len(t, result.Entries, 1)
+	assert.Equal(t, "ldap_group", result.Entries[0].XMLName.Local)
+	assert.Contains(t, result.Entries[0].InnerXML, "<groupname>Staff</groupname>")
+}
+
+func TestUnit_LdapServers_LookupGroupsByID_ZeroID(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.LookupGroupsByID(context.Background(), 0, "Staff")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "LDAP server ID must be a positive integer")
+}
+
+func TestUnit_LdapServers_LookupGroupsByID_EmptyGroup(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.LookupGroupsByID(context.Background(), 1, "")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "group is required")
+}
+
+// =============================================================================
+// LookupGroupMembershipByID
+// =============================================================================
+
+func TestUnit_LdapServers_LookupGroupMembershipByID_Success(t *testing.T) {
+	svc, mock := setupMockService(t)
+	mock.RegisterLookupGroupMembershipByIDMock()
+
+	result, resp, err := svc.LookupGroupMembershipByID(context.Background(), 1, "Staff", "jdoe")
+	require.NoError(t, err)
+	require.NotNil(t, result)
+	require.NotNil(t, resp)
+
+	assert.Equal(t, 200, resp.StatusCode())
+	assert.Equal(t, 1, result.Size)
+	require.Len(t, result.Entries, 1)
+	assert.Equal(t, "ldap_user", result.Entries[0].XMLName.Local)
+	assert.Contains(t, result.Entries[0].InnerXML, "<username>jdoe</username>")
+}
+
+func TestUnit_LdapServers_LookupGroupMembershipByID_ZeroID(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.LookupGroupMembershipByID(context.Background(), 0, "Staff", "jdoe")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "LDAP server ID must be a positive integer")
+}
+
+func TestUnit_LdapServers_LookupGroupMembershipByID_EmptyGroup(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.LookupGroupMembershipByID(context.Background(), 1, "", "jdoe")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "group is required")
+}
+
+func TestUnit_LdapServers_LookupGroupMembershipByID_EmptyUser(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.LookupGroupMembershipByID(context.Background(), 1, "Staff", "")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "user is required")
+}
+
+// =============================================================================
+// LookupUsersByName
+// =============================================================================
+
+func TestUnit_LdapServers_LookupUsersByName_Success(t *testing.T) {
+	svc, mock := setupMockService(t)
+	mock.RegisterLookupUsersByNameMock()
+
+	result, resp, err := svc.LookupUsersByName(context.Background(), "Test LDAP Server", "jdoe")
+	require.NoError(t, err)
+	require.NotNil(t, result)
+	require.NotNil(t, resp)
+
+	assert.Equal(t, 200, resp.StatusCode())
+	assert.Equal(t, 1, result.Size)
+	require.Len(t, result.Entries, 1)
+	assert.Equal(t, "ldap_user", result.Entries[0].XMLName.Local)
+	assert.Contains(t, result.Entries[0].InnerXML, "<username>jdoe</username>")
+}
+
+func TestUnit_LdapServers_LookupUsersByName_EmptyName(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.LookupUsersByName(context.Background(), "", "jdoe")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "LDAP server name is required")
+}
+
+func TestUnit_LdapServers_LookupUsersByName_EmptyUser(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.LookupUsersByName(context.Background(), "Test LDAP Server", "")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "user is required")
+}
+
+// =============================================================================
+// LookupGroupsByName
+// =============================================================================
+
+func TestUnit_LdapServers_LookupGroupsByName_Success(t *testing.T) {
+	svc, mock := setupMockService(t)
+	mock.RegisterLookupGroupsByNameMock()
+
+	result, resp, err := svc.LookupGroupsByName(context.Background(), "Test LDAP Server", "Staff")
+	require.NoError(t, err)
+	require.NotNil(t, result)
+	require.NotNil(t, resp)
+
+	assert.Equal(t, 200, resp.StatusCode())
+	assert.Equal(t, 1, result.Size)
+	require.Len(t, result.Entries, 1)
+	assert.Equal(t, "ldap_group", result.Entries[0].XMLName.Local)
+	assert.Contains(t, result.Entries[0].InnerXML, "<groupname>Staff</groupname>")
+}
+
+func TestUnit_LdapServers_LookupGroupsByName_EmptyName(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.LookupGroupsByName(context.Background(), "", "Staff")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "LDAP server name is required")
+}
+
+func TestUnit_LdapServers_LookupGroupsByName_EmptyGroup(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.LookupGroupsByName(context.Background(), "Test LDAP Server", "")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "group is required")
+}
+
+// =============================================================================
+// LookupGroupMembershipByName
+// =============================================================================
+
+func TestUnit_LdapServers_LookupGroupMembershipByName_Success(t *testing.T) {
+	svc, mock := setupMockService(t)
+	mock.RegisterLookupGroupMembershipByNameMock()
+
+	result, resp, err := svc.LookupGroupMembershipByName(context.Background(), "Test LDAP Server", "Staff", "jdoe")
+	require.NoError(t, err)
+	require.NotNil(t, result)
+	require.NotNil(t, resp)
+
+	assert.Equal(t, 200, resp.StatusCode())
+	assert.Equal(t, 1, result.Size)
+	require.Len(t, result.Entries, 1)
+	assert.Equal(t, "ldap_user", result.Entries[0].XMLName.Local)
+	assert.Contains(t, result.Entries[0].InnerXML, "<username>jdoe</username>")
+}
+
+func TestUnit_LdapServers_LookupGroupMembershipByName_EmptyName(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.LookupGroupMembershipByName(context.Background(), "", "Staff", "jdoe")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "LDAP server name is required")
+}
+
+func TestUnit_LdapServers_LookupGroupMembershipByName_EmptyGroup(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.LookupGroupMembershipByName(context.Background(), "Test LDAP Server", "", "jdoe")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "group is required")
+}
+
+func TestUnit_LdapServers_LookupGroupMembershipByName_EmptyUser(t *testing.T) {
+	svc, _ := setupMockService(t)
+
+	result, resp, err := svc.LookupGroupMembershipByName(context.Background(), "Test LDAP Server", "Staff", "")
+	assert.Error(t, err)
+	assert.Nil(t, result)
+	assert.Nil(t, resp)
+	assert.Contains(t, err.Error(), "user is required")
+}
+
+// The mock matches the exact path string, so this proves spaces and the comma
+// in the user list are escaped before the request is made.
+func TestUnit_LdapServers_LookupGroupMembershipByName_EscapesPath(t *testing.T) {
+	svc, mock := setupMockService(t)
+	mock.Register("GET", "/JSSResource/ldapservers/name/Test%20LDAP%20Server/group/IT%20Staff/user/jdoe%2Cjsmith", 200, "validate_lookup_ldap_users.xml")
+
+	result, resp, err := svc.LookupGroupMembershipByName(context.Background(), "Test LDAP Server", "IT Staff", "jdoe,jsmith")
+	require.NoError(t, err)
+	require.NotNil(t, result)
+	require.NotNil(t, resp)
+	assert.Equal(t, 200, resp.StatusCode())
+}

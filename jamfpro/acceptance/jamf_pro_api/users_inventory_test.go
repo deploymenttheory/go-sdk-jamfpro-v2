@@ -223,3 +223,45 @@ func TestAcceptance_UsersInventory_validation_errors(t *testing.T) {
 		assert.Contains(t, err.Error(), "user ID is required")
 	})
 }
+
+// =============================================================================
+// TestAcceptance_UsersInventory_recalculate_smart_groups_v1
+// =============================================================================
+
+func TestAcceptance_UsersInventory_recalculate_smart_groups_v1(t *testing.T) {
+	acc.RequireClient(t)
+
+	svc := acc.Client.JamfProAPI.UsersInventory
+	ctx := context.Background()
+
+	username := acc.UniqueName("sdkv2_acc_recalc_user")
+	createReq := &users_inventory.RequestUserInventory{
+		Username: username,
+		Realname: "Recalculate Test User",
+		Email:    fmt.Sprintf("%s@example.com", username),
+	}
+
+	created, _, err := svc.CreateV1(ctx, createReq)
+	require.NoError(t, err, "CreateV1 should not return an error")
+	require.NotNil(t, created)
+
+	userID := created.ID
+	acc.LogTestSuccess(t, "Created user ID=%s username=%q", userID, username)
+
+	acc.Cleanup(t, func() {
+		cleanupCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_, delErr := svc.DeleteByIDV1(cleanupCtx, userID)
+		acc.LogCleanupDeleteError(t, "user", userID, delErr)
+	})
+
+	acc.LogTestStage(t, "RecalculateSmartGroups", "Recalculating smart groups for user ID=%s", userID)
+
+	result, resp, err := svc.RecalculateSmartGroupsByIDV1(ctx, userID)
+	require.NoError(t, err)
+	require.NotNil(t, result)
+	require.NotNil(t, resp)
+	assert.Equal(t, 200, resp.StatusCode())
+	assert.GreaterOrEqual(t, result.Count, 0)
+	acc.LogTestSuccess(t, "User ID=%s is in %d smart group(s)", userID, result.Count)
+}
