@@ -61,6 +61,10 @@ func TestUnit_MobileDevicePrestages_GetByIDV3_Success(t *testing.T) {
 	assert.Equal(t, "iPad-", result.Names.DeviceNamePrefix)
 	assert.True(t, *result.Names.ManageNames)
 	assert.Equal(t, 1, result.VersionLock)
+	require.NotNil(t, result.InstallAppsDuringEnrollment)
+	assert.True(t, *result.InstallAppsDuringEnrollment)
+	require.NotNil(t, result.DoNotUseProfileFromBackup)
+	assert.True(t, *result.DoNotUseProfileFromBackup)
 }
 
 // TestGetByNameV3 tests retrieving a mobile device prestage by display name.

@@ -39,6 +39,9 @@ func TestUnit_ComputerPrestages_GetByIDV3_Success(t *testing.T) {
 	assert.Equal(t, 200, resp.StatusCode())
 	assert.Equal(t, "1", result.ID)
 	assert.Equal(t, "Test Prestage", result.DisplayName)
+	assert.Equal(t, "1", result.PssoConfigProfileId)
+	assert.Equal(t, "https://mdmserver.example.com/psso-app.plist", result.ManifestUrl)
+	assert.Equal(t, "https://mdmserver.example.com/psso.mobileconfig", result.ProfileUrl)
 }
 
 func TestUnit_ComputerPrestages_GetByIDV3_EmptyID(t *testing.T) {

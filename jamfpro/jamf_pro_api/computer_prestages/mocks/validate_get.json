@@ -1,1 +1,1 @@
-{"id":"1","displayName":"Test Prestage","versionLock":1}
+{"id":"1","displayName":"Test Prestage","versionLock":1,"pssoConfigProfileId":"1","manifestUrl":"https://mdmserver.example.com/psso-app.plist","profileUrl":"https://mdmserver.example.com/psso.mobileconfig"}
