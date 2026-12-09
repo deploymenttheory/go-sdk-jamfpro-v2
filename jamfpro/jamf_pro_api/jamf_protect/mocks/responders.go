@@ -182,7 +182,9 @@ func (m *JamfProtectMock) RegisterListPlansMock() {
 				"description": "Standard security plan",
 				"profileName": "StandardProfile",
 				"profileId": 10,
-				"scopeDescription": "All computers"
+				"profileVersion": 1,
+				"scopeDescription": "All computers",
+				"siteId": "-1"
 			},
 			{
 				"uuid": "plan-uuid-2",

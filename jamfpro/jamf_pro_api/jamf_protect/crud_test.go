@@ -148,6 +148,8 @@ func TestUnit_JamfProtect_ListPlansV1_Success(t *testing.T) {
 	require.NotNil(t, resp)
 	require.Equal(t, 2, result.TotalCount)
 	require.Len(t, result.Results, 2)
+	require.Equal(t, 1, result.Results[0].ProfileVersion)
+	require.Equal(t, "-1", result.Results[0].SiteID)
 }
 
 func TestUnit_JamfProtect_DeleteIntegrationV1_Success(t *testing.T) {

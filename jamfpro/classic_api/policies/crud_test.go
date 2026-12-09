@@ -57,6 +57,9 @@ func TestUnit_Policies_GetByID_Success(t *testing.T) {
 	assert.True(t, result.General.Enabled)
 	assert.Equal(t, "Once per computer", result.General.Frequency)
 	assert.True(t, result.Scope.AllComputers)
+	require.NotNil(t, result.AccountMaintenance.Accounts)
+	require.Len(t, *result.AccountMaintenance.Accounts, 1)
+	assert.True(t, (*result.AccountMaintenance.Accounts)[0].SecureTokenAllowed)
 }
 
 func TestUnit_Policies_GetByID_ZeroID(t *testing.T) {

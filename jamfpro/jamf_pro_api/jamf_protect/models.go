@@ -34,7 +34,9 @@ type ResourceJamfProtectPlan struct {
 	Description      string `json:"description"`
 	ProfileName      string `json:"profileName"`
 	ProfileID        int    `json:"profileId"`
+	ProfileVersion   int    `json:"profileVersion,omitempty"`
 	ScopeDescription string `json:"scopeDescription"`
+	SiteID           string `json:"siteId,omitempty"`
 }
 
 // ListResponseJamfProtectPlans represents a paginated list of Jamf Protect plans.
