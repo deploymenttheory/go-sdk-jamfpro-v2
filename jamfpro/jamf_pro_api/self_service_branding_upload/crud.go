@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"mime"
 	"os"
+	"path"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/client"
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/constants"
@@ -38,7 +40,7 @@ func (s *SelfServiceBrandingUpload) Upload(ctx context.Context, fileReader io.Re
 
 	resp, err := s.client.NewRequest(ctx).
 		SetHeader("Content-Type", constants.MultipartFormData).
-		SetMultipartFile("file", fileName, fileReader, fileSize, nil).
+		SetMultipartFileWithContentType("file", fileName, imageContentType(fileName), fileReader, fileSize, nil).
 		SetResult(&result).
 		Post(endpoint)
 	if err != nil {
@@ -63,4 +65,13 @@ func (s *SelfServiceBrandingUpload) UploadFromFile(ctx context.Context, filePath
 		name = "branding.png"
 	}
 	return s.Upload(ctx, f, info.Size(), name)
+}
+
+// imageContentType returns the file part's Content-Type for fileName.
+// Jamf Pro answers 400 INVALID_CONTENT to an image sent as application/octet-stream.
+func imageContentType(fileName string) string {
+	if ct := mime.TypeByExtension(path.Ext(fileName)); ct != "" {
+		return ct
+	}
+	return "image/png"
 }

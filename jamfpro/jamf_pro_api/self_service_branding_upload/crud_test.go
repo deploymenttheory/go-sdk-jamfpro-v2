@@ -73,3 +73,9 @@ func TestUnit_SelfServiceBrandingUpload_Upload_Error(t *testing.T) {
 	require.Nil(t, result)
 	_ = resp
 }
+
+func TestUnit_SelfServiceBrandingUpload_imageContentType(t *testing.T) {
+	require.Equal(t, "image/png", imageContentType("branding.png"))
+	require.Equal(t, "image/jpeg", imageContentType("branding.jpg"))
+	require.Equal(t, "image/png", imageContentType("branding"))
+}
