@@ -121,7 +121,7 @@ func (s *VolumePurchasingLocations) UpdateByIDV1(ctx context.Context, id string,
 
 	resp, err := s.client.NewRequest(ctx).
 		SetHeader("Accept", constants.ApplicationJSON).
-		SetHeader("Content-Type", constants.ApplicationJSON).
+		SetHeader("Content-Type", constants.ApplicationMergePatchJSON).
 		SetBody(request).
 		SetResult(&result).
 		Patch(endpoint)
