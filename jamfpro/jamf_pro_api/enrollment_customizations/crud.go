@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"mime"
+	"path"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/client"
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/constants"
@@ -296,7 +298,8 @@ func (s *EnrollmentCustomizations) UploadImageV2(ctx context.Context, fileReader
 
 	resp, err := s.client.NewRequest(ctx).
 		SetHeader("Accept", constants.ApplicationJSON).
-		SetMultipartFile("file", fileName, fileReader, fileSize, nil).
+		// Jamf refuses an image part sent as application/octet-stream.
+		SetMultipartFileWithContentType("file", fileName, mime.TypeByExtension(path.Ext(fileName)), fileReader, fileSize, nil).
 		SetResult(&result).
 		Post(endpoint)
 	if err != nil {
