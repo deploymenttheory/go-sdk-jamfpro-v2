@@ -184,3 +184,46 @@ func (s *AppInstallers) DeleteDeploymentByIDV1(ctx context.Context, id string) (
 
 	return resp, nil
 }
+
+// GetGlobalSettingsV1 returns the Jamf App Catalog global settings.
+// URL: GET /api/v1/app-installers/global-settings
+// Jamf Pro API docs: Undocumented
+func (s *AppInstallers) GetGlobalSettingsV1(ctx context.Context) (*ResourceGlobalSettings, *resty.Response, error) {
+	endpoint := constants.EndpointJamfProAppInstallersV1 + "/global-settings"
+	var result ResourceGlobalSettings
+
+	resp, err := s.client.NewRequest(ctx).
+		SetHeader("Accept", constants.ApplicationJSON).
+		SetResult(&result).
+		Get(endpoint)
+	if err != nil {
+		return nil, resp, err
+	}
+
+	return &result, resp, nil
+}
+
+// UpdateGlobalSettingsV1 updates the Jamf App Catalog global settings.
+// URL: PUT /api/v1/app-installers/global-settings
+// Jamf Pro API docs: Undocumented
+func (s *AppInstallers) UpdateGlobalSettingsV1(ctx context.Context, request *ResourceGlobalSettings) (*ResourceGlobalSettings, *resty.Response, error) {
+	if request == nil {
+		return nil, nil, fmt.Errorf("request is required")
+	}
+
+	endpoint := constants.EndpointJamfProAppInstallersV1 + "/global-settings"
+
+	var result ResourceGlobalSettings
+
+	resp, err := s.client.NewRequest(ctx).
+		SetHeader("Accept", constants.ApplicationJSON).
+		SetHeader("Content-Type", constants.ApplicationJSON).
+		SetBody(request).
+		SetResult(&result).
+		Put(endpoint)
+	if err != nil {
+		return nil, resp, err
+	}
+
+	return &result, resp, nil
+}

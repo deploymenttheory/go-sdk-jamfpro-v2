@@ -1,0 +1,19 @@
+{
+  "endUserExperienceSettings": {
+    "notificationMessage": null,
+    "notificationInterval": 4,
+    "deadlineMessage": null,
+    "deadline": 48,
+    "quitDelay": null,
+    "completeMessage": null,
+    "relaunch": false,
+    "suppress": true
+  },
+  "deploymentProcessControls": {
+    "commandsBatchSize": 500,
+    "batchFrequencyInMinutes": 60,
+    "daysOfWeek": ["MONDAY", "TUESDAY"],
+    "fromTimeOfDay": "22:00:00Z",
+    "toTimeOfDay": "23:30:00Z"
+  }
+}

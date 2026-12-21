@@ -117,3 +117,22 @@ type CreateDeploymentResponse struct {
 	ID   string `json:"id"`
 	Href string `json:"href"`
 }
+
+// ResourceGlobalSettings represents the Jamf App Catalog global settings.
+//
+// Jamf Pro API docs: Undocumented
+type ResourceGlobalSettings struct {
+	EndUserExperienceSettings DeploymentSubsetNotificationSettings           `json:"endUserExperienceSettings"`
+	DeploymentProcessControls *GlobalSettingsSubsetDeploymentProcessControls `json:"deploymentProcessControls,omitempty"`
+}
+
+// GlobalSettingsSubsetDeploymentProcessControls represents how deployment commands are batched and scheduled.
+// The pointer and slice fields are null on the server when unset.
+type GlobalSettingsSubsetDeploymentProcessControls struct {
+	CommandsBatchSize       int      `json:"commandsBatchSize"`
+	BatchFrequencyInMinutes *int     `json:"batchFrequencyInMinutes"`
+	DaysOfWeek              []string `json:"daysOfWeek"`
+	// FromTimeOfDay and ToTimeOfDay are offset times such as "22:00:00Z".
+	FromTimeOfDay *string `json:"fromTimeOfDay"`
+	ToTimeOfDay   *string `json:"toTimeOfDay"`
+}

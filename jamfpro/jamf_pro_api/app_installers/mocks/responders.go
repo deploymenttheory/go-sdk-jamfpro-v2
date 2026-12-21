@@ -22,6 +22,8 @@ func (m *AppInstallersMock) RegisterMocks() {
 	m.Register("POST", "/api/v1/app-installers/deployments", 201, "validate_create_deployment.json")
 	m.Register("PUT", "/api/v1/app-installers/deployments/1", 200, "validate_get_deployment.json")
 	m.Register("DELETE", "/api/v1/app-installers/deployments/1", 204, "")
+	m.Register("GET", "/api/v1/app-installers/global-settings", 200, "validate_get_global_settings.json")
+	m.Register("PUT", "/api/v1/app-installers/global-settings", 200, "validate_get_global_settings.json")
 }
 
 func (m *AppInstallersMock) RegisterErrorMocks() {
@@ -32,4 +34,6 @@ func (m *AppInstallersMock) RegisterErrorMocks() {
 	m.RegisterError("POST", "/api/v1/app-installers/deployments", 500, "error_internal.json", "")
 	m.RegisterError("PUT", "/api/v1/app-installers/deployments/1", 500, "error_internal.json", "")
 	m.RegisterError("DELETE", "/api/v1/app-installers/deployments/1", 500, "error_internal.json", "")
+	m.RegisterError("GET", "/api/v1/app-installers/global-settings", 500, "error_internal.json", "")
+	m.RegisterError("PUT", "/api/v1/app-installers/global-settings", 500, "error_internal.json", "")
 }
