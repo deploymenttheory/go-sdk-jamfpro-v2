@@ -93,9 +93,10 @@ func validatePrefillType(prefillType string) error {
 		return nil // Empty is allowed
 	}
 
-	validTypes := []string{"CUSTOM", "DEVICE_OWNER"}
+	// UNKNOWN is not in the API documentation, but Jamf Pro accepts it.
+	validTypes := []string{"CUSTOM", "DEVICE_OWNER", "UNKNOWN"}
 	if !slices.Contains(validTypes, prefillType) {
-		return fmt.Errorf("invalid prefillType: %s (must be one of: CUSTOM, DEVICE_OWNER)", prefillType)
+		return fmt.Errorf("invalid prefillType: %s (must be one of: CUSTOM, DEVICE_OWNER, UNKNOWN)", prefillType)
 	}
 	return nil
 }

@@ -23,3 +23,7 @@ func TestUnit_ComputerPrestages_EmptyLocationAndPurchasingFieldsAreSent(t *testi
 		require.Contains(t, got.PurchasingInformation, key)
 	}
 }
+
+func TestUnit_ComputerPrestages_PrefillTypeUnknownIsAccepted(t *testing.T) {
+	require.NoError(t, validatePrefillType("UNKNOWN"))
+}
