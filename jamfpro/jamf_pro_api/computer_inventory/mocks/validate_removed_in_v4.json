@@ -1,0 +1,6 @@
+{
+  "id": "1",
+  "general": {"lastReportedIp": "192.0.2.1"},
+  "plugins": [{"name": "plugin name", "version": "1.02", "path": "/Applications/"}],
+  "fonts": [{"name": "font name", "version": "1.03", "path": "/Library/Fonts/"}]
+}

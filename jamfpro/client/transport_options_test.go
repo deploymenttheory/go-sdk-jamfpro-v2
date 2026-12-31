@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -174,4 +175,28 @@ func TestNewTransport_Debug(t *testing.T) {
 		return nil
 	})
 	require.NoError(t, err)
+}
+
+func TestNewTransport_NegativeRetryCountTurnsRetriesOff(t *testing.T) {
+	var requests atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/oauth/token" {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"access_token":"t","expires_in":3600}`))
+			return
+		}
+		requests.Add(1)
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	defer srv.Close()
+	cfg := &config.AuthConfig{InstanceDomain: srv.URL, AuthMethod: constants.AuthMethodOAuth2, ClientID: "c", ClientSecret: "s"}
+	tr, err := NewTransport(cfg, func(s *TransportSettings) error {
+		s.RetryCount = -1
+		return nil
+	})
+	require.NoError(t, err)
+
+	_, err = tr.NewRequest(context.Background()).Get("/api/unavailable")
+	require.Error(t, err)
+	assert.EqualValues(t, 1, requests.Load())
 }

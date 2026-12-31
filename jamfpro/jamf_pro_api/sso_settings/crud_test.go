@@ -46,6 +46,18 @@ func TestUnit_SsoSettings_Update_Success(t *testing.T) {
 	assert.Equal(t, 200, resp.StatusCode())
 }
 
+func TestUnit_SsoSettings_Update_SamlOnly(t *testing.T) {
+	svc, mock := setupMockService(t)
+	mock.RegisterUpdateMock()
+
+	_, _, err := svc.UpdateV3(context.Background(), &ResourceSsoSettings{
+		ConfigurationType: "SAML",
+		OidcSettings:      &OidcSettings{},
+		SamlSettings:      &SamlSettings{UserMapping: "USERNAME"},
+	})
+	require.NoError(t, err)
+}
+
 func TestUnit_SsoSettings_Update_NilRequest(t *testing.T) {
 	svc, _ := setupMockService(t)
 

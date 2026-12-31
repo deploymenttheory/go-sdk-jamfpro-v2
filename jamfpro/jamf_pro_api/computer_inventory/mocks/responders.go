@@ -178,3 +178,7 @@ func (m *ComputerInventoryMock) RegisterGetByIDV4ErrorMock(id string) {
 func (m *ComputerInventoryMock) RegisterListV4InvalidJSONMock() {
 	m.Register("GET", "/api/v4/computers-inventory", 200, "validate_list_invalid.json")
 }
+
+func (m *ComputerInventoryMock) RegisterGetRemovedInV4ByIDV1Mock(id string) {
+	m.Register("GET", "/api/v1/computers-inventory-detail/"+id, 200, "validate_removed_in_v4.json")
+}

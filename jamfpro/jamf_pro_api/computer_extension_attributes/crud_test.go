@@ -3,6 +3,7 @@ package computer_extension_attributes
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -121,7 +122,7 @@ func TestUnit_ComputerExtensionAttributes_UpdateByID_Success(t *testing.T) {
 		Description:          "Updated",
 		DataType:             "STRING",
 		InventoryDisplayType: "GENERAL",
-		InputType:            "TEXT",
+		InputType:            InputTypeDirectoryServiceAttributeMapping,
 	}
 	result, resp, err := svc.UpdateByIDV1(context.Background(), "1", req)
 	require.NoError(t, err)
@@ -430,4 +431,23 @@ func TestUnit_ComputerExtensionAttributes_DownloadByIDV1_EmptyID(t *testing.T) {
 	assert.Nil(t, result)
 	assert.Nil(t, resp)
 	assert.Contains(t, err.Error(), "computer extension attribute ID is required")
+}
+
+// Jamf is sent "String" and "DATE" by callers, so neither may be refused or rewritten.
+func TestUnit_ComputerExtensionAttributes_ServerDataTypes(t *testing.T) {
+	for _, dataType := range []string{"String", "DATE"} {
+		svc, mock := setupMockService(t)
+		mock.RegisterCreateMock()
+		mock.RegisterUpdateMock()
+		req := &RequestComputerExtensionAttribute{Name: "x", DataType: dataType, InventoryDisplayType: "GENERAL", InputType: "TEXT"}
+
+		_, _, err := svc.CreateV1(context.Background(), req)
+		require.NoError(t, err)
+		_, _, err = svc.UpdateByIDV1(context.Background(), "1", req)
+		require.NoError(t, err)
+
+		body, err := json.Marshal(req)
+		require.NoError(t, err)
+		assert.Contains(t, string(body), `"dataType":"`+dataType+`"`)
+	}
 }

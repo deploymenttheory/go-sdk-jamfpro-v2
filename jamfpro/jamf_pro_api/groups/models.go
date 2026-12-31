@@ -33,9 +33,11 @@ type SubsetAssignment struct {
 	Selected bool   `json:"selected"`
 }
 
+// RequestUpdateGroup is the body of a group update. A nil GroupDescription is
+// left out of the request; a pointer to an empty string clears it.
 type RequestUpdateGroup struct {
 	GroupName        string             `json:"groupName,omitempty"`
-	GroupDescription string             `json:"groupDescription,omitempty"`
+	GroupDescription *string            `json:"groupDescription,omitempty"`
 	Criteria         []SubsetCriterion  `json:"criteria,omitempty"`
 	Assignments      []SubsetAssignment `json:"assignments,omitempty"`
 }

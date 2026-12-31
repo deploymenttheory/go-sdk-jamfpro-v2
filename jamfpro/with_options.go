@@ -32,6 +32,7 @@ func WithTimeout(timeout time.Duration) ClientOption {
 }
 
 // WithRetryCount sets the number of retries for failed requests.
+// Zero keeps the default; a negative count turns retries off.
 func WithRetryCount(count int) ClientOption {
 	return func(s *client.TransportSettings) error {
 		s.RetryCount = count

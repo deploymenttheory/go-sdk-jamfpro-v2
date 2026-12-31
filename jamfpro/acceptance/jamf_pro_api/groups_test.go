@@ -320,7 +320,7 @@ func TestAcceptance_Groups_update(t *testing.T) {
 	acc.LogTestStage(t, "Update", "Updating group description")
 	updateReq := &groups.RequestUpdateGroup{
 		GroupName:        originalName, // Keep same name
-		GroupDescription: fmt.Sprintf("%s - Updated by acceptance test", originalDescription),
+		GroupDescription: new(fmt.Sprintf("%s - Updated by acceptance test", originalDescription)),
 	}
 
 	updated, updateResp, err := acc.Client.JamfProAPI.Groups.UpdateByIDV1(ctx, platformID, updateReq)
@@ -340,7 +340,7 @@ func TestAcceptance_Groups_update(t *testing.T) {
 	acc.LogTestStage(t, "Restore", "Restoring original description")
 	restoreReq := &groups.RequestUpdateGroup{
 		GroupName:        originalName,
-		GroupDescription: originalDescription,
+		GroupDescription: new(originalDescription),
 	}
 
 	_, restoreResp, err := acc.Client.JamfProAPI.Groups.UpdateByIDV1(ctx, platformID, restoreReq)

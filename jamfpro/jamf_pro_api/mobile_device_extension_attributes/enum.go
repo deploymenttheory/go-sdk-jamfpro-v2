@@ -13,6 +13,9 @@ const (
 	InputTypePopup  = "POPUP"
 	InputTypeScript = "SCRIPT"
 	InputTypeLdap   = "LDAP"
+
+	// InputTypeDirectoryServiceAttributeMapping is missing from the OpenAPI enum.
+	InputTypeDirectoryServiceAttributeMapping = "DIRECTORY_SERVICE_ATTRIBUTE_MAPPING"
 )
 
 // MobileDeviceExtensionAttribute.inventoryDisplayType constants.
@@ -36,6 +39,7 @@ var validInputTypes = map[string]struct{}{
 	InputTypePopup:  {},
 	InputTypeScript: {},
 	InputTypeLdap:   {},
+	InputTypeDirectoryServiceAttributeMapping: {},
 }
 
 var validInventoryDisplayTypes = map[string]struct{}{

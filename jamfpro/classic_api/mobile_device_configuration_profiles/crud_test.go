@@ -2,6 +2,7 @@ package mobile_device_configuration_profiles_test
 
 import (
 	"context"
+	"encoding/xml"
 	"testing"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/classic_api/mobile_device_configuration_profiles"
@@ -664,4 +665,33 @@ func TestUnit_MobileDeviceConfigurationProfiles_UpdateByName_ExistingProfileEmpt
 	assert.NotNil(t, result)
 	assert.NotNil(t, resp)
 	assert.Equal(t, 1, result.ID)
+}
+
+// TestUnit_MobileDeviceConfigurationProfiles_Update_SkipUUIDPreservation checks that the payload is sent as
+// given and that the existing profile is not fetched: no GET mock is registered.
+func TestUnit_MobileDeviceConfigurationProfiles_Update_SkipUUIDPreservation(t *testing.T) {
+	mockClient := mocks.NewMobileDeviceConfigurationProfilesMock()
+	mockClient.RegisterUpdateByIDMock()
+	mockClient.RegisterUpdateByNameMock()
+	svc := mobile_device_configuration_profiles.NewMobileDeviceConfigurationProfiles(mockClient)
+
+	const payload = "&lt;plist&gt;&lt;dict/&gt;&lt;/plist&gt;"
+	req := &mobile_device_configuration_profiles.RequestResource{
+		General:              mobile_device_configuration_profiles.SubsetGeneral{Name: "Test Profile", Payloads: payload},
+		SkipUUIDPreservation: true,
+	}
+	req.General.RedeployDaysBeforeCertExpires = 14
+
+	_, _, err := svc.UpdateByID(context.Background(), 1, req)
+	require.NoError(t, err)
+	assert.Equal(t, payload, req.General.Payloads)
+
+	_, _, err = svc.UpdateByName(context.Background(), "Wi-Fi Profile", req)
+	require.NoError(t, err)
+	assert.Equal(t, payload, req.General.Payloads)
+
+	body, err := xml.Marshal(req)
+	require.NoError(t, err)
+	assert.Contains(t, string(body), "<redeploy_days_before_certificate_expires>14<")
+	assert.NotContains(t, string(body), "SkipUUIDPreservation")
 }

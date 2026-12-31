@@ -2,6 +2,7 @@ package computer_groups
 
 import (
 	"context"
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -130,4 +131,14 @@ func TestUnit_ComputerGroups_DeleteStaticByIDV3_Success(t *testing.T) {
 	resp, err := svc.DeleteStaticByIDV3(context.Background(), "10")
 	require.NoError(t, err)
 	assert.Equal(t, 204, resp.StatusCode())
+}
+
+func TestUnit_RequestSmartGroupV3_OmitsUnsetValues(t *testing.T) {
+	empty, err := json.Marshal(RequestSmartGroupV3{Name: "n", SiteID: "-1", Criteria: []CriterionV3{}})
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"name":"n","siteId":"-1"}`, string(empty))
+
+	criterion, err := json.Marshal(CriterionV3{Name: "n", AndOr: "and", SearchType: "is"})
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"name":"n","priority":0,"andOr":"and","searchType":"is","value":""}`, string(criterion))
 }

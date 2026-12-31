@@ -459,3 +459,28 @@ func (s *ComputerInventory) EraseByIDV1(ctx context.Context, id string, request 
 
 	return resp, nil
 }
+
+// GetRemovedInV4ByIDV1 returns the plugins, fonts and general.lastReportedIp of a computer, which v4 no longer serves.
+// URL: GET /api/v1/computers-inventory-detail/{id}
+// Jamf Pro API docs: https://developer.jamf.com/jamf-pro/reference/get_v1-computers-inventory-detail-id
+//
+// Jamf marks this endpoint as deprecated, but it has no replacement for the plugins and fonts sections.
+func (s *ComputerInventory) GetRemovedInV4ByIDV1(ctx context.Context, id string) (*ResourceComputerInventoryRemovedInV4, *resty.Response, error) {
+	if id == "" {
+		return nil, nil, fmt.Errorf("id is required")
+	}
+
+	endpoint := fmt.Sprintf("/api/v1/computers-inventory-detail/%s", id)
+
+	var result ResourceComputerInventoryRemovedInV4
+
+	resp, err := s.client.NewRequest(ctx).
+		SetHeader("Accept", constants.ApplicationJSON).
+		SetResult(&result).
+		Get(endpoint)
+	if err != nil {
+		return nil, resp, err
+	}
+
+	return &result, resp, nil
+}

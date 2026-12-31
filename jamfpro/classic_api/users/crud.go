@@ -109,12 +109,12 @@ func (s *Users) GetByName(ctx context.Context, name string) (*ResourceUser, *res
 // URL: GET /JSSResource/users/email/{email}
 //
 // Classic API docs: https://developer.jamf.com/jamf-pro/reference/findusersbyemailaddress
-func (s *Users) GetByEmail(ctx context.Context, email string) (*ListResponse, *resty.Response, error) {
+func (s *Users) GetByEmail(ctx context.Context, email string) (*ListByEmailResponse, *resty.Response, error) {
 	if email == "" {
 		return nil, nil, fmt.Errorf("user email cannot be empty")
 	}
 
-	var out ListResponse
+	var out ListByEmailResponse
 
 	endpoint := fmt.Sprintf("%s/email/%s", constants.EndpointClassicUsers, url.PathEscape(email))
 

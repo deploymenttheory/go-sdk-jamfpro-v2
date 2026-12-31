@@ -2,6 +2,7 @@ package mobile_device_groups_test
 
 import (
 	"context"
+	"encoding/xml"
 	"testing"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/classic_api/mobile_device_groups"
@@ -341,4 +342,14 @@ func TestUnit_MobileDeviceGroups_DeleteByName_Error(t *testing.T) {
 	svc := mobile_device_groups.NewMobileDeviceGroups(mockClient)
 	_, err := svc.DeleteByName(context.Background(), "All Mobile Devices")
 	require.Error(t, err)
+}
+
+func TestUnit_RequestMobileDeviceGroup_Members(t *testing.T) {
+	unset, err := xml.Marshal(mobile_device_groups.RequestMobileDeviceGroup{Name: "Test"})
+	require.NoError(t, err)
+	assert.NotContains(t, string(unset), "<mobile_devices")
+
+	empty, err := xml.Marshal(mobile_device_groups.RequestMobileDeviceGroup{Name: "Test", MobileDevices: &[]mobile_device_groups.MobileDeviceSubsetItem{}})
+	require.NoError(t, err)
+	assert.Contains(t, string(empty), "<mobile_devices></")
 }

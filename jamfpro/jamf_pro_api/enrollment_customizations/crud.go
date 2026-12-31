@@ -113,10 +113,6 @@ func (s *EnrollmentCustomizations) CreateV2(ctx context.Context, request *Resour
 	if request == nil {
 		return nil, nil, fmt.Errorf("request is required")
 	}
-	if request.DisplayName == "" {
-		return nil, nil, fmt.Errorf("display name is required")
-	}
-
 	var result CreateResponse
 
 	endpoint := constants.EndpointJamfProEnrollmentCustomizationsV2
@@ -145,10 +141,6 @@ func (s *EnrollmentCustomizations) UpdateByIDV2(ctx context.Context, id string, 
 
 	if request == nil {
 		return nil, nil, fmt.Errorf("request is required")
-	}
-
-	if request.DisplayName == "" {
-		return nil, nil, fmt.Errorf("display name is required")
 	}
 
 	endpoint := fmt.Sprintf("%s/%s", constants.EndpointJamfProEnrollmentCustomizationsV2, id)
@@ -296,7 +288,8 @@ func (s *EnrollmentCustomizations) UploadImageV2(ctx context.Context, fileReader
 
 	resp, err := s.client.NewRequest(ctx).
 		SetHeader("Accept", constants.ApplicationJSON).
-		SetMultipartFile("file", fileName, fileReader, fileSize, nil).
+		// Jamf refuses application/octet-stream; image/png is accepted for GIFs too.
+		SetMultipartFileWithContentType("file", fileName, "image/png", fileReader, fileSize, nil).
 		SetResult(&result).
 		Post(endpoint)
 	if err != nil {

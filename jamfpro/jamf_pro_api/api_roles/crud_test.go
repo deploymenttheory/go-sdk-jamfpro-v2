@@ -2,6 +2,7 @@ package api_roles
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/jamf_pro_api/api_roles/mocks"
@@ -138,4 +139,10 @@ func TestUnit_ApiRoles_DeleteByIDV1_Error(t *testing.T) {
 	svc := NewApiRoles(mocks.NewAPIRolesMock())
 	_, err := svc.DeleteByIDV1(context.Background(), "1")
 	require.Error(t, err)
+}
+
+func TestUnit_ApiRoles_RequestOmitsEmptyValues(t *testing.T) {
+	body, err := json.Marshal(&RequestAPIRole{Privileges: []string{}})
+	require.NoError(t, err)
+	require.JSONEq(t, `{}`, string(body))
 }

@@ -2,6 +2,7 @@ package buildings
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/constants"
@@ -426,3 +427,9 @@ func TestUnit_Buildings_ExportHistoryV1_NoMockRegistered(t *testing.T) {
 }
 
 func intPtr(i int) *int { return &i }
+
+func TestUnit_Buildings_RequestBuilding_SendsEmptyAddress(t *testing.T) {
+	body, err := json.Marshal(&RequestBuilding{Name: "HQ"})
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"name":"HQ","streetAddress1":"","streetAddress2":"","city":"","stateProvince":"","zipPostalCode":"","country":""}`, string(body))
+}

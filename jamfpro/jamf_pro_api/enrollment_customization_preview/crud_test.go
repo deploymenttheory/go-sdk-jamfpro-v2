@@ -2,6 +2,7 @@ package enrollment_customization_preview
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/jamf_pro_api/enrollment_customization_preview/mocks"
@@ -201,28 +202,6 @@ func TestUnit_EnrollmentCustomizationPreview_CreateLdapPanel_NilRequest(t *testi
 	assert.Contains(t, err.Error(), "request is required")
 }
 
-func TestUnit_EnrollmentCustomizationPreview_CreateLdapPanel_EmptyDisplayName(t *testing.T) {
-	svc, _ := setupMockService(t)
-
-	req := &ResourceLdapPanel{DisplayName: "", Title: "y"}
-	result, resp, err := svc.CreateLdapPanel(context.Background(), testID, req)
-	assert.Error(t, err)
-	assert.Nil(t, result)
-	assert.Nil(t, resp)
-	assert.Contains(t, err.Error(), "display name is required")
-}
-
-func TestUnit_EnrollmentCustomizationPreview_CreateLdapPanel_EmptyTitle(t *testing.T) {
-	svc, _ := setupMockService(t)
-
-	req := &ResourceLdapPanel{DisplayName: "x", Title: ""}
-	result, resp, err := svc.CreateLdapPanel(context.Background(), testID, req)
-	assert.Error(t, err)
-	assert.Nil(t, result)
-	assert.Nil(t, resp)
-	assert.Contains(t, err.Error(), "title is required")
-}
-
 func TestUnit_EnrollmentCustomizationPreview_GetLdapPanel_Success(t *testing.T) {
 	svc, mock := setupMockService(t)
 	mock.RegisterGetLdapPanelMock(testID, testPanelID)
@@ -285,28 +264,6 @@ func TestUnit_EnrollmentCustomizationPreview_UpdateLdapPanel_NilRequest(t *testi
 	assert.Contains(t, err.Error(), "request is required")
 }
 
-func TestUnit_EnrollmentCustomizationPreview_UpdateLdapPanel_EmptyDisplayName(t *testing.T) {
-	svc, _ := setupMockService(t)
-
-	req := &ResourceLdapPanel{DisplayName: "", Title: "y"}
-	result, resp, err := svc.UpdateLdapPanel(context.Background(), testID, testPanelID, req)
-	assert.Error(t, err)
-	assert.Nil(t, result)
-	assert.Nil(t, resp)
-	assert.Contains(t, err.Error(), "display name is required")
-}
-
-func TestUnit_EnrollmentCustomizationPreview_UpdateLdapPanel_EmptyTitle(t *testing.T) {
-	svc, _ := setupMockService(t)
-
-	req := &ResourceLdapPanel{DisplayName: "x", Title: ""}
-	result, resp, err := svc.UpdateLdapPanel(context.Background(), testID, testPanelID, req)
-	assert.Error(t, err)
-	assert.Nil(t, result)
-	assert.Nil(t, resp)
-	assert.Contains(t, err.Error(), "title is required")
-}
-
 func TestUnit_EnrollmentCustomizationPreview_DeleteLdapPanel_Success(t *testing.T) {
 	svc, mock := setupMockService(t)
 	mock.RegisterDeleteLdapPanelMock(testID, testPanelID)
@@ -365,17 +322,6 @@ func TestUnit_EnrollmentCustomizationPreview_CreateSsoPanel_NilRequest(t *testin
 	assert.Contains(t, err.Error(), "request is required")
 }
 
-func TestUnit_EnrollmentCustomizationPreview_CreateSsoPanel_EmptyDisplayName(t *testing.T) {
-	svc, _ := setupMockService(t)
-
-	req := &ResourceSsoPanel{DisplayName: ""}
-	result, resp, err := svc.CreateSsoPanel(context.Background(), testID, req)
-	assert.Error(t, err)
-	assert.Nil(t, result)
-	assert.Nil(t, resp)
-	assert.Contains(t, err.Error(), "display name is required")
-}
-
 func TestUnit_EnrollmentCustomizationPreview_GetSsoPanel_Success(t *testing.T) {
 	svc, mock := setupMockService(t)
 	mock.RegisterGetSsoPanelMock(testID, testPanelID)
@@ -408,17 +354,6 @@ func TestUnit_EnrollmentCustomizationPreview_UpdateSsoPanel_NilRequest(t *testin
 	assert.Nil(t, result)
 	assert.Nil(t, resp)
 	assert.Contains(t, err.Error(), "request is required")
-}
-
-func TestUnit_EnrollmentCustomizationPreview_UpdateSsoPanel_EmptyDisplayName(t *testing.T) {
-	svc, _ := setupMockService(t)
-
-	req := &ResourceSsoPanel{DisplayName: ""}
-	result, resp, err := svc.UpdateSsoPanel(context.Background(), testID, testPanelID, req)
-	assert.Error(t, err)
-	assert.Nil(t, result)
-	assert.Nil(t, resp)
-	assert.Contains(t, err.Error(), "display name is required")
 }
 
 func TestUnit_EnrollmentCustomizationPreview_UpdateSsoPanel_EmptyIDs(t *testing.T) {
@@ -523,39 +458,6 @@ func TestUnit_EnrollmentCustomizationPreview_CreateTextPanel_NilRequest(t *testi
 	assert.Contains(t, err.Error(), "request is required")
 }
 
-func TestUnit_EnrollmentCustomizationPreview_CreateTextPanel_EmptyDisplayName(t *testing.T) {
-	svc, _ := setupMockService(t)
-
-	req := &ResourceTextPanel{DisplayName: "", Title: "y", Body: "z"}
-	result, resp, err := svc.CreateTextPanel(context.Background(), testID, req)
-	assert.Error(t, err)
-	assert.Nil(t, result)
-	assert.Nil(t, resp)
-	assert.Contains(t, err.Error(), "display name is required")
-}
-
-func TestUnit_EnrollmentCustomizationPreview_CreateTextPanel_EmptyTitle(t *testing.T) {
-	svc, _ := setupMockService(t)
-
-	req := &ResourceTextPanel{DisplayName: "x", Title: "", Body: "z"}
-	result, resp, err := svc.CreateTextPanel(context.Background(), testID, req)
-	assert.Error(t, err)
-	assert.Nil(t, result)
-	assert.Nil(t, resp)
-	assert.Contains(t, err.Error(), "title is required")
-}
-
-func TestUnit_EnrollmentCustomizationPreview_CreateTextPanel_EmptyBody(t *testing.T) {
-	svc, _ := setupMockService(t)
-
-	req := &ResourceTextPanel{DisplayName: "x", Title: "y", Body: ""}
-	result, resp, err := svc.CreateTextPanel(context.Background(), testID, req)
-	assert.Error(t, err)
-	assert.Nil(t, result)
-	assert.Nil(t, resp)
-	assert.Contains(t, err.Error(), "body is required")
-}
-
 func TestUnit_EnrollmentCustomizationPreview_GetTextPanel_Success(t *testing.T) {
 	svc, mock := setupMockService(t)
 	mock.RegisterGetTextPanelMock(testID, testPanelID)
@@ -593,39 +495,6 @@ func TestUnit_EnrollmentCustomizationPreview_UpdateTextPanel_NilRequest(t *testi
 	assert.Nil(t, result)
 	assert.Nil(t, resp)
 	assert.Contains(t, err.Error(), "request is required")
-}
-
-func TestUnit_EnrollmentCustomizationPreview_UpdateTextPanel_EmptyBody(t *testing.T) {
-	svc, _ := setupMockService(t)
-
-	req := &ResourceTextPanel{DisplayName: "x", Title: "y", Body: ""}
-	result, resp, err := svc.UpdateTextPanel(context.Background(), testID, testPanelID, req)
-	assert.Error(t, err)
-	assert.Nil(t, result)
-	assert.Nil(t, resp)
-	assert.Contains(t, err.Error(), "body is required")
-}
-
-func TestUnit_EnrollmentCustomizationPreview_UpdateTextPanel_EmptyDisplayName(t *testing.T) {
-	svc, _ := setupMockService(t)
-
-	req := &ResourceTextPanel{DisplayName: "", Title: "y", Body: "z"}
-	result, resp, err := svc.UpdateTextPanel(context.Background(), testID, testPanelID, req)
-	assert.Error(t, err)
-	assert.Nil(t, result)
-	assert.Nil(t, resp)
-	assert.Contains(t, err.Error(), "display name is required")
-}
-
-func TestUnit_EnrollmentCustomizationPreview_UpdateTextPanel_EmptyTitle(t *testing.T) {
-	svc, _ := setupMockService(t)
-
-	req := &ResourceTextPanel{DisplayName: "x", Title: "", Body: "z"}
-	result, resp, err := svc.UpdateTextPanel(context.Background(), testID, testPanelID, req)
-	assert.Error(t, err)
-	assert.Nil(t, result)
-	assert.Nil(t, resp)
-	assert.Contains(t, err.Error(), "title is required")
 }
 
 func TestUnit_EnrollmentCustomizationPreview_UpdateTextPanel_EmptyIDs(t *testing.T) {
@@ -822,4 +691,27 @@ func TestUnit_EnrollmentCustomizationPreview_GetTextPanelMarkdown_Error(t *testi
 	assert.Error(t, err)
 	assert.Nil(t, result)
 	assert.Nil(t, resp)
+}
+
+// Jamf gets empty values as set, not left out.
+func TestUnit_EnrollmentCustomizationPreview_EmptyValuesSent(t *testing.T) {
+	body, err := json.Marshal(&ResourceTextPanel{})
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"displayName":"","rank":0,"title":"","body":"","subtext":"","backButtonText":"","continueButtonText":""}`, string(body))
+
+	body, err = json.Marshal(&ResourceLdapPanel{})
+	require.NoError(t, err)
+	assert.Contains(t, string(body), `"ldapGroupAccess":null`)
+
+	body, err = json.Marshal(ResourceLdapGroupAccess{})
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"ldapServerId":0,"groupName":""}`, string(body))
+
+	svc, mock := setupMockService(t)
+	mock.RegisterCreateTextPanelMock(testID)
+	mock.RegisterUpdateLdapPanelMock(testID, testPanelID)
+	_, _, err = svc.CreateTextPanel(context.Background(), testID, &ResourceTextPanel{})
+	require.NoError(t, err)
+	_, _, err = svc.UpdateLdapPanel(context.Background(), testID, testPanelID, &ResourceLdapPanel{})
+	require.NoError(t, err)
 }

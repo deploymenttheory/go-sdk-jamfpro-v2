@@ -186,6 +186,32 @@ func TestTransport_NewRequest_PostMultipart(t *testing.T) {
 	assert.True(t, called)
 }
 
+func TestTransport_NewRequest_MultipartContentType(t *testing.T) {
+	var got []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/oauth/token" {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"access_token":"t","expires_in":3600}`))
+			return
+		}
+		_, fh, err := r.FormFile("file")
+		require.NoError(t, err)
+		got = append(got, fh.Header.Get("Content-Type"))
+	}))
+	defer srv.Close()
+	cfg := &config.AuthConfig{InstanceDomain: srv.URL, AuthMethod: constants.AuthMethodOAuth2, ClientID: "c", ClientSecret: "s"}
+	tr, err := NewTransport(cfg)
+	require.NoError(t, err)
+
+	for _, ct := range []string{"image/png", ""} {
+		_, err := tr.NewRequest(context.Background()).
+			SetMultipartFileWithContentType("file", "a.png", ct, bytes.NewReader([]byte("x")), 1, nil).
+			Post("/api/upload")
+		require.NoError(t, err)
+	}
+	assert.Equal(t, []string{"image/png", "application/octet-stream"}, got)
+}
+
 func TestTransport_GetBytes_ErrorResponse(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/api/v1/oauth/token" && r.Method == http.MethodPost {

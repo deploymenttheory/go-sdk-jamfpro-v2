@@ -26,6 +26,7 @@ type TransportSettings struct {
 	Timeout time.Duration
 
 	// RetryCount overrides the default retry count (3) when non-zero.
+	// A negative value turns retries off.
 	RetryCount int
 
 	// RetryWaitTime overrides the default retry wait (2 s) when non-zero.

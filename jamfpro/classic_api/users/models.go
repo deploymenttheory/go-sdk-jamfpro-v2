@@ -21,6 +21,14 @@ type UserItem struct {
 	Name string `xml:"name"`
 }
 
+// ListByEmailResponse is the response for GetByEmail (GET /JSSResource/users/email/{email}).
+// Each result is a full user, not the id and name pair that List returns.
+type ListByEmailResponse struct {
+	XMLName xml.Name       `xml:"users"`
+	Size    int            `xml:"size"`
+	Results []ResourceUser `xml:"user"`
+}
+
 // ResourceUser represents a Jamf Pro Classic API user resource.
 type ResourceUser struct {
 	XMLName             xml.Name                    `xml:"user"`

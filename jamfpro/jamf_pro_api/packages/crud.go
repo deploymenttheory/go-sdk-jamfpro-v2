@@ -100,15 +100,6 @@ func (s *Packages) CreateV1(ctx context.Context, request *RequestPackage) (*Crea
 		return nil, nil, fmt.Errorf("request is required")
 	}
 
-	cdp, _, err := s.cloudDistributionPoint.GetV1(ctx)
-	if err != nil {
-		return nil, nil, fmt.Errorf("preflight: failed to check cloud distribution point: %w", err)
-	}
-
-	if cdp.CdnType == cloud_distribution_point.CdnTypeNone {
-		return nil, nil, fmt.Errorf("The content delivery network to use for the distribution point must be enabled first before creating a package")
-	}
-
 	var result CreateResponse
 
 	endpoint := constants.EndpointJamfProPackagesV1
@@ -415,7 +406,7 @@ func (s *Packages) ExportHistoryV1(ctx context.Context, id string, rsqlQuery map
 }
 
 // CreateAndUpload creates package metadata, uploads the file, and verifies SHA3-512.
-// Flow: 1) Calculate SHA3-512 and MD5 of local file; 2) Create metadata (CDP preflight);
+// Flow: 1) Calculate SHA3-512 and MD5 of local file; 2) Create metadata;
 // 3) Upload file; 4) Refresh cloud distribution point inventory; 5) Poll until hashValue
 // (SHA3-512) is populated; 6) Verify hash matches local file.
 func (s *Packages) CreateAndUpload(ctx context.Context, filePath string, req *RequestPackage) (*CreateResponse, *resty.Response, error) {

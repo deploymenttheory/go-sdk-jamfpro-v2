@@ -87,11 +87,20 @@ func (b *RequestBuilder) SetResult(result any) *RequestBuilder {
 // If fileReader implements io.Closer, Resty closes it when the upload finishes
 // or the server responds early. Close must unblock any pending Read.
 func (b *RequestBuilder) SetMultipartFile(fileField, fileName string, fileReader io.Reader, fileSize int64, callback MultipartProgressCallback) *RequestBuilder {
+	return b.SetMultipartFileWithContentType(fileField, fileName, "application/octet-stream", fileReader, fileSize, callback)
+}
+
+// SetMultipartFileWithContentType is SetMultipartFile with the file part's
+// content type given. An empty contentType sends application/octet-stream.
+func (b *RequestBuilder) SetMultipartFileWithContentType(fileField, fileName, contentType string, fileReader io.Reader, fileSize int64, callback MultipartProgressCallback) *RequestBuilder {
+	if contentType == "" {
+		contentType = "application/octet-stream"
+	}
 	if fileReader != nil && fileName != "" && fileField != "" {
 		field := &resty.MultipartField{
 			Name:        fileField,
 			FileName:    fileName,
-			ContentType: "application/octet-stream",
+			ContentType: contentType,
 			Reader:      fileReader,
 			FileSize:    fileSize,
 		}

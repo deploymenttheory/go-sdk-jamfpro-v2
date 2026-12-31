@@ -17,6 +17,7 @@ type ListResponse struct {
 
 // RequestAPIRole is the body for creating and updating API roles.
 type RequestAPIRole struct {
-	DisplayName string   `json:"displayName"`
-	Privileges  []string `json:"privileges"`
+	// omitempty: an empty name or privilege list is left out rather than sent as "" or null.
+	DisplayName string   `json:"displayName,omitempty"`
+	Privileges  []string `json:"privileges,omitempty"`
 }

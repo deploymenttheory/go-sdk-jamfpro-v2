@@ -156,7 +156,7 @@ func TestAcceptance_ApiIntegrations_list_with_rsql_filter(t *testing.T) {
 	// Create API integration
 	created, _, err := svc.CreateV1(ctx, &api_integrations.RequestApiIntegration{
 		DisplayName:                name,
-		Enabled:                    true,
+		Enabled:                    new(true),
 		AuthorizationScopes:        []string{roleName},
 		AccessTokenLifetimeSeconds: 3600,
 	})
@@ -224,7 +224,7 @@ func TestAcceptance_ApiIntegrations_lifecycle(t *testing.T) {
 	// Create API integration using the valid role name
 	created, resp, err := svc.CreateV1(ctx, &api_integrations.RequestApiIntegration{
 		DisplayName:                name,
-		Enabled:                    true,
+		Enabled:                    new(true),
 		AuthorizationScopes:        []string{roleName},
 		AccessTokenLifetimeSeconds: 3600,
 	})
@@ -263,7 +263,7 @@ func TestAcceptance_ApiIntegrations_lifecycle(t *testing.T) {
 
 	updated, resp, err := svc.UpdateByIDV1(ctx, idStr, &api_integrations.RequestApiIntegration{
 		DisplayName:                name,
-		Enabled:                    false,
+		Enabled:                    new(false),
 		AuthorizationScopes:        created.AuthorizationScopes,
 		AccessTokenLifetimeSeconds: 3600,
 	})

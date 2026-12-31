@@ -129,7 +129,7 @@ func worthRetrying(resp *resty.Response) bool {
 }
 
 // isConflict reports whether the server rejected the write because the
-// supplied locks were stale (HTTP 409, OPTIMISTIC_LOCK_FAILED).
+// supplied locks were stale (HTTP 409, OPTIMISTIC_LOCK_FAILED, or HTTP 412).
 func isConflict(resp *resty.Response) bool {
-	return resp != nil && resp.StatusCode() == http.StatusConflict
+	return resp != nil && (resp.StatusCode() == http.StatusConflict || resp.StatusCode() == http.StatusPreconditionFailed)
 }

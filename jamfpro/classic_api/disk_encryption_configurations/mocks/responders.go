@@ -69,4 +69,3 @@ func (m *DiskEncryptionConfigurationsMock) RegisterNotFoundErrorMock() {
 func (m *DiskEncryptionConfigurationsMock) RegisterConflictErrorMock() {
 	m.RegisterError("POST", "/JSSResource/diskencryptionconfigurations/id/0", 409, "error_conflict.xml", "Jamf Pro Classic API error (409): A disk encryption configuration with that name already exists")
 }
-

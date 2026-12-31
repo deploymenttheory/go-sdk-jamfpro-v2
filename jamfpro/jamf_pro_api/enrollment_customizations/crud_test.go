@@ -2,11 +2,17 @@ package enrollment_customizations
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/client"
+	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/config"
+	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/constants"
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/jamf_pro_api/enrollment_customizations/mocks"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestUnit_EnrollmentCustomizations_ListV2(t *testing.T) {
@@ -168,21 +174,6 @@ func TestUnit_EnrollmentCustomizations_CreateV2_NilRequest(t *testing.T) {
 	assert.Contains(t, err.Error(), "request is required")
 }
 
-func TestUnit_EnrollmentCustomizations_CreateV2_EmptyDisplayName(t *testing.T) {
-	mock := mocks.NewEnrollmentCustomizationsMock()
-	svc := NewEnrollmentCustomizations(mock)
-
-	req := &ResourceEnrollmentCustomization{
-		DisplayName: "",
-	}
-	result, resp, err := svc.CreateV2(context.Background(), req)
-
-	assert.Error(t, err)
-	assert.Nil(t, resp)
-	assert.Nil(t, result)
-	assert.Contains(t, err.Error(), "display name is required")
-}
-
 func TestUnit_EnrollmentCustomizations_CreateV2_ClientError(t *testing.T) {
 	mock := mocks.NewEnrollmentCustomizationsMock()
 	svc := NewEnrollmentCustomizations(mock)
@@ -234,19 +225,6 @@ func TestUnit_EnrollmentCustomizations_UpdateByIDV2_NilRequest(t *testing.T) {
 	assert.Nil(t, resp)
 	assert.Nil(t, result)
 	assert.Contains(t, err.Error(), "request is required")
-}
-
-func TestUnit_EnrollmentCustomizations_UpdateByIDV2_EmptyDisplayName(t *testing.T) {
-	mock := mocks.NewEnrollmentCustomizationsMock()
-	svc := NewEnrollmentCustomizations(mock)
-
-	req := &ResourceEnrollmentCustomization{DisplayName: ""}
-	result, resp, err := svc.UpdateByIDV2(context.Background(), "1", req)
-
-	assert.Error(t, err)
-	assert.Nil(t, resp)
-	assert.Nil(t, result)
-	assert.Contains(t, err.Error(), "display name is required")
 }
 
 func TestUnit_EnrollmentCustomizations_UpdateByIDV2_ClientError(t *testing.T) {
@@ -520,4 +498,36 @@ func TestUnit_EnrollmentCustomizations_GetImageByIdV2_ClientError(t *testing.T) 
 	assert.Error(t, err)
 	assert.Nil(t, data)
 	assert.Nil(t, resp)
+}
+
+func TestUnit_EnrollmentCustomizations_EmptyDisplayNameSent(t *testing.T) {
+	mock := mocks.NewEnrollmentCustomizationsMock()
+	mock.RegisterCreateMock()
+
+	_, _, err := NewEnrollmentCustomizations(mock).CreateV2(context.Background(), &ResourceEnrollmentCustomization{})
+	assert.NoError(t, err)
+}
+
+func TestUnit_EnrollmentCustomizations_UploadImageV2_PartType(t *testing.T) {
+	var got string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/api/v1/oauth/token" {
+			_, _ = w.Write([]byte(`{"access_token":"t","expires_in":3600}`))
+			return
+		}
+		_, header, err := r.FormFile("file")
+		if assert.NoError(t, err) {
+			got = header.Header.Get("Content-Type")
+		}
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	defer srv.Close()
+
+	transport, err := client.NewTransport(&config.AuthConfig{InstanceDomain: srv.URL, AuthMethod: constants.AuthMethodOAuth2, ClientID: "c", ClientSecret: "s"})
+	require.NoError(t, err)
+
+	_, _, err = NewEnrollmentCustomizations(transport).UploadImageV2(context.Background(), strings.NewReader("x"), 1, "test.gif")
+	require.NoError(t, err)
+	assert.Equal(t, "image/png", got)
 }

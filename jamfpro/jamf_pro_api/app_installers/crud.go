@@ -2,6 +2,7 @@ package app_installers
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/client"
@@ -22,7 +23,7 @@ func NewAppInstallers(client client.Client) *AppInstallers {
 	return &AppInstallers{client: client}
 }
 
-// ListTitlesV1 returns all app installer titles.
+// ListTitlesV1 returns all app installer titles, reading every page.
 // URL: GET /api/v1/app-installers/titles
 // Jamf Pro API docs: Undocumented
 func (s *AppInstallers) ListTitlesV1(ctx context.Context, rsqlQuery map[string]string) (*ListTitlesResponse, *resty.Response, error) {
@@ -30,18 +31,24 @@ func (s *AppInstallers) ListTitlesV1(ctx context.Context, rsqlQuery map[string]s
 
 	endpoint := constants.EndpointJamfProAppInstallersTitlesV1
 
-	reqBuilder := s.client.NewRequest(ctx).
+	mergePage := func(pageData []byte) error {
+		var items []ResourceJamfAppCatalogAppInstaller
+		if err := json.Unmarshal(pageData, &items); err != nil {
+			return fmt.Errorf("failed to unmarshal page: %w", err)
+		}
+		result.Results = append(result.Results, items...)
+		return nil
+	}
+
+	resp, err := s.client.NewRequest(ctx).
 		SetHeader("Accept", constants.ApplicationJSON).
-		SetResult(&result)
-
-	if rsqlQuery != nil {
-		reqBuilder = reqBuilder.SetQueryParams(rsqlQuery)
-	}
-
-	resp, err := reqBuilder.Get(endpoint)
+		SetQueryParams(rsqlQuery).
+		GetPaginated(endpoint, mergePage)
 	if err != nil {
-		return nil, resp, err
+		return nil, resp, fmt.Errorf("failed to list app installer titles: %w", err)
 	}
+
+	result.TotalCount = len(result.Results)
 
 	return &result, resp, nil
 }
@@ -67,7 +74,7 @@ func (s *AppInstallers) GetTitleByIDV1(ctx context.Context, id string) (*Resourc
 	return &result, resp, nil
 }
 
-// ListDeploymentsV1 returns all app installer deployments.
+// ListDeploymentsV1 returns all app installer deployments, reading every page.
 // URL: GET /api/v1/app-installers/deployments
 // Jamf Pro API docs: Undocumented
 func (s *AppInstallers) ListDeploymentsV1(ctx context.Context, rsqlQuery map[string]string) (*ListDeploymentsResponse, *resty.Response, error) {
@@ -75,18 +82,24 @@ func (s *AppInstallers) ListDeploymentsV1(ctx context.Context, rsqlQuery map[str
 
 	endpoint := constants.EndpointJamfProAppInstallersDeploymentsV1
 
-	reqBuilder := s.client.NewRequest(ctx).
+	mergePage := func(pageData []byte) error {
+		var items []ResourceJamfAppCatalogDeployment
+		if err := json.Unmarshal(pageData, &items); err != nil {
+			return fmt.Errorf("failed to unmarshal page: %w", err)
+		}
+		result.Results = append(result.Results, items...)
+		return nil
+	}
+
+	resp, err := s.client.NewRequest(ctx).
 		SetHeader("Accept", constants.ApplicationJSON).
-		SetResult(&result)
-
-	if rsqlQuery != nil {
-		reqBuilder = reqBuilder.SetQueryParams(rsqlQuery)
-	}
-
-	resp, err := reqBuilder.Get(endpoint)
+		SetQueryParams(rsqlQuery).
+		GetPaginated(endpoint, mergePage)
 	if err != nil {
-		return nil, resp, err
+		return nil, resp, fmt.Errorf("failed to list app installer deployments: %w", err)
 	}
+
+	result.TotalCount = len(result.Results)
 
 	return &result, resp, nil
 }
@@ -183,4 +196,47 @@ func (s *AppInstallers) DeleteDeploymentByIDV1(ctx context.Context, id string) (
 	}
 
 	return resp, nil
+}
+
+// GetGlobalSettingsV1 returns the Jamf App Catalog global settings.
+// URL: GET /api/v1/app-installers/global-settings
+// Jamf Pro API docs: Undocumented
+func (s *AppInstallers) GetGlobalSettingsV1(ctx context.Context) (*ResourceGlobalSettings, *resty.Response, error) {
+	endpoint := constants.EndpointJamfProAppInstallersV1 + "/global-settings"
+	var result ResourceGlobalSettings
+
+	resp, err := s.client.NewRequest(ctx).
+		SetHeader("Accept", constants.ApplicationJSON).
+		SetResult(&result).
+		Get(endpoint)
+	if err != nil {
+		return nil, resp, err
+	}
+
+	return &result, resp, nil
+}
+
+// UpdateGlobalSettingsV1 updates the Jamf App Catalog global settings.
+// URL: PUT /api/v1/app-installers/global-settings
+// Jamf Pro API docs: Undocumented
+func (s *AppInstallers) UpdateGlobalSettingsV1(ctx context.Context, request *ResourceGlobalSettings) (*ResourceGlobalSettings, *resty.Response, error) {
+	if request == nil {
+		return nil, nil, fmt.Errorf("request is required")
+	}
+
+	endpoint := constants.EndpointJamfProAppInstallersV1 + "/global-settings"
+
+	var result ResourceGlobalSettings
+
+	resp, err := s.client.NewRequest(ctx).
+		SetHeader("Accept", constants.ApplicationJSON).
+		SetHeader("Content-Type", constants.ApplicationJSON).
+		SetBody(request).
+		SetResult(&result).
+		Put(endpoint)
+	if err != nil {
+		return nil, resp, err
+	}
+
+	return &result, resp, nil
 }

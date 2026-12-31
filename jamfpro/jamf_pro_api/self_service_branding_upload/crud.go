@@ -25,6 +25,7 @@ func NewSelfServiceBrandingUpload(client client.Client) *SelfServiceBrandingUplo
 }
 
 // Upload uploads a branding image file (multipart/form-data, field "file").
+// The file part is always labelled image/png, whatever the file is called.
 // URL: POST /api/self-service/branding/images
 // Jamf Pro API docs: https://developer.jamf.com/jamf-pro/reference/post_self-service-branding-images
 func (s *SelfServiceBrandingUpload) Upload(ctx context.Context, fileReader io.Reader, fileSize int64, fileName string) (*ResourceBrandingImage, *resty.Response, error) {
@@ -38,7 +39,7 @@ func (s *SelfServiceBrandingUpload) Upload(ctx context.Context, fileReader io.Re
 
 	resp, err := s.client.NewRequest(ctx).
 		SetHeader("Content-Type", constants.MultipartFormData).
-		SetMultipartFile("file", fileName, fileReader, fileSize, nil).
+		SetMultipartFileWithContentType("file", fileName, "image/png", fileReader, fileSize, nil).
 		SetResult(&result).
 		Post(endpoint)
 	if err != nil {

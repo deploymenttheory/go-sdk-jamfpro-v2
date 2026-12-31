@@ -85,7 +85,7 @@ func (s *Groups) UpdateByIDV2(ctx context.Context, id string, req *RequestUpdate
 	var result ResourceGroup
 	resp, err := s.client.NewRequest(ctx).
 		SetHeader("Accept", constants.ApplicationJSON).
-		SetHeader("Content-Type", constants.ApplicationJSON).
+		SetHeader("Content-Type", constants.ApplicationMergePatchJSON).
 		SetBody(req).
 		SetResult(&result).
 		Patch(endpoint)

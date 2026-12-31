@@ -2,6 +2,7 @@ package onboarding
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/jamf_pro_api/onboarding/mocks"
@@ -53,6 +54,24 @@ func TestUnit_Onboarding_UpdateV1_Success(t *testing.T) {
 	require.NotNil(t, result)
 	assert.Equal(t, 200, resp.StatusCode())
 	assert.True(t, result.Enabled)
+}
+
+// The server decides which entity types are valid, so none is refused before sending.
+func TestUnit_Onboarding_UpdateV1_SendsAnyEntityType(t *testing.T) {
+	svc, mock := setupMockService(t)
+	mock.RegisterUpdateMock()
+	req := &ResourceUpdateOnboardingSettings{
+		OnboardingItems: []SubsetOnboardingItemRequest{
+			{EntityID: "123", SelfServiceEntityType: "OS_X_CONFIGURATION_PROFILE", Priority: 1},
+		},
+	}
+	body, err := json.Marshal(req)
+	require.NoError(t, err)
+	assert.Contains(t, string(body), `"selfServiceEntityType":"OS_X_CONFIGURATION_PROFILE"`)
+
+	_, resp, err := svc.UpdateV1(context.Background(), req)
+	require.NoError(t, err)
+	assert.Equal(t, 200, resp.StatusCode())
 }
 
 func TestUnit_Onboarding_GetEligibleAppsV1_Success(t *testing.T) {

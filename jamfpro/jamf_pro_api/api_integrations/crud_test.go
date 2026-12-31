@@ -2,6 +2,7 @@ package api_integrations
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/jamf_pro_api/api_integrations/mocks"
@@ -74,7 +75,7 @@ func TestUnit_ApiIntegrations_CreateV1_Success(t *testing.T) {
 	svc, mock := setupMockService(t)
 	mock.RegisterCreateMock()
 
-	request := &RequestApiIntegration{DisplayName: "New Integration", Enabled: true}
+	request := &RequestApiIntegration{DisplayName: "New Integration", Enabled: new(true)}
 	result, resp, err := svc.CreateV1(context.Background(), request)
 	require.NoError(t, err)
 	require.NotNil(t, result)
@@ -95,7 +96,7 @@ func TestUnit_ApiIntegrations_UpdateByIDV1_Success(t *testing.T) {
 	svc, mock := setupMockService(t)
 	mock.RegisterUpdateByIDMock("1")
 
-	request := &RequestApiIntegration{DisplayName: "Updated", Enabled: true}
+	request := &RequestApiIntegration{DisplayName: "Updated", Enabled: new(true)}
 	result, resp, err := svc.UpdateByIDV1(context.Background(), "1", request)
 	require.NoError(t, err)
 	require.NotNil(t, result)
@@ -125,7 +126,7 @@ func TestUnit_ApiIntegrations_UpdateByNameV1_Success(t *testing.T) {
 	mock.RegisterListMock()
 	mock.RegisterUpdateByIDMock("1")
 
-	request := &RequestApiIntegration{DisplayName: "Updated", Enabled: true}
+	request := &RequestApiIntegration{DisplayName: "Updated", Enabled: new(true)}
 	result, resp, err := svc.UpdateByNameV1(context.Background(), "Test Integration", request)
 	require.NoError(t, err)
 	require.NotNil(t, result)
@@ -231,4 +232,10 @@ func TestUnit_ApiIntegrations_RefreshClientCredentialsByIDV1_Error(t *testing.T)
 	svc, _ := setupMockService(t)
 	_, _, err := svc.RefreshClientCredentialsByIDV1(context.Background(), "1")
 	require.Error(t, err)
+}
+
+func TestUnit_ApiIntegrations_RequestOmitsUnsetFields(t *testing.T) {
+	body, err := json.Marshal(&RequestApiIntegration{AuthorizationScopes: []string{"Read Buildings"}})
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"authorizationScopes":["Read Buildings"]}`, string(body))
 }

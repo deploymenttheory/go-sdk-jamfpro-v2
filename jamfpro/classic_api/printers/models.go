@@ -43,19 +43,20 @@ type CreateUpdateResponse struct {
 
 // RequestPrinter is the body for creating or updating a printer.
 // The ID field is not included; the target is specified via the URL path.
+// Empty fields are sent, so that an update can clear them.
 type RequestPrinter struct {
 	XMLName     xml.Name `xml:"printer"`
 	Name        string   `xml:"name"`
-	Category    string   `xml:"category,omitempty"`
-	URI         string   `xml:"uri,omitempty"`
-	CUPSName    string   `xml:"CUPS_name,omitempty"`
-	Location    string   `xml:"location,omitempty"`
-	Model       string   `xml:"model,omitempty"`
-	Info        string   `xml:"info,omitempty"`
-	Notes       string   `xml:"notes,omitempty"`
+	Category    string   `xml:"category"`
+	URI         string   `xml:"uri"`
+	CUPSName    string   `xml:"CUPS_name"`
+	Location    string   `xml:"location"`
+	Model       string   `xml:"model"`
+	Info        string   `xml:"info"`
+	Notes       string   `xml:"notes"`
 	MakeDefault bool     `xml:"make_default"`
 	UseGeneric  bool     `xml:"use_generic"`
-	PPD         string   `xml:"ppd,omitempty"`
-	PPDPath     string   `xml:"ppd_path,omitempty"`
-	PPDContents string   `xml:"ppd_contents,omitempty"`
+	PPD         string   `xml:"ppd"`
+	PPDPath     string   `xml:"ppd_path"`
+	PPDContents string   `xml:"ppd_contents"`
 }

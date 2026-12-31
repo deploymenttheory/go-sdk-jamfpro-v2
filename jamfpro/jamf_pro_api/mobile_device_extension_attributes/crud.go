@@ -95,7 +95,7 @@ func (s *MobileDeviceExtensionAttributes) CreateV1(ctx context.Context, request 
 	}
 
 	if _, ok := validInputTypes[request.InputType]; !ok {
-		return nil, nil, fmt.Errorf("invalid inputType %q: must be one of TEXT, POPUP, SCRIPT, LDAP", request.InputType)
+		return nil, nil, fmt.Errorf("invalid inputType %q: must be one of TEXT, POPUP, SCRIPT, LDAP, DIRECTORY_SERVICE_ATTRIBUTE_MAPPING", request.InputType)
 	}
 
 	var result CreateResponse
@@ -136,7 +136,7 @@ func (s *MobileDeviceExtensionAttributes) UpdateByIDV1(ctx context.Context, id s
 	}
 
 	if _, ok := validInputTypes[request.InputType]; !ok {
-		return nil, nil, fmt.Errorf("invalid inputType %q: must be one of TEXT, POPUP, SCRIPT, LDAP", request.InputType)
+		return nil, nil, fmt.Errorf("invalid inputType %q: must be one of TEXT, POPUP, SCRIPT, LDAP, DIRECTORY_SERVICE_ATTRIBUTE_MAPPING", request.InputType)
 	}
 
 	endpoint := fmt.Sprintf("%s/%s", constants.EndpointJamfProMobileDeviceExtensionAttributesV1, id)

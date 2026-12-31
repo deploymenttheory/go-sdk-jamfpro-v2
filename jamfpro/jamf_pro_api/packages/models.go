@@ -55,28 +55,8 @@ type ListResponse struct {
 // Create is step one; file upload is separate via UploadV1.
 // Required: PackageName, FileName, CategoryID, Priority, FillUserTemplate, RebootRequired,
 // OSInstall, SuppressUpdates, SuppressFromDock, SuppressEula, SuppressRegistration.
-type RequestPackage struct {
-	PackageName          string `json:"packageName"`
-	FileName             string `json:"fileName"`
-	CategoryID           string `json:"categoryId"`
-	Info                 string `json:"info,omitempty"`
-	Notes                string `json:"notes,omitempty"`
-	Priority             int    `json:"priority"`
-	MD5                  string `json:"md5,omitempty"`
-	SHA256               string `json:"sha256,omitempty"`
-	// SHA3512 is the SHA3-512 hash of the package file (distinct from hashType/hashValue which use SHA-512).
-	// Added in Jamf Pro 11.25 for PUT /v1/packages/{id}.
-	SHA3512              string `json:"sha3512,omitempty"`
-	OSRequirements       string `json:"osRequirements,omitempty"`
-	FillUserTemplate     *bool  `json:"fillUserTemplate,omitempty"`
-	FillExistingUsers    *bool  `json:"fillExistingUsers,omitempty"`
-	RebootRequired       *bool  `json:"rebootRequired,omitempty"`
-	OSInstall            *bool  `json:"osInstall,omitempty"`
-	SuppressUpdates      *bool  `json:"suppressUpdates,omitempty"`
-	SuppressFromDock     *bool  `json:"suppressFromDock,omitempty"`
-	SuppressEula         *bool  `json:"suppressEula,omitempty"`
-	SuppressRegistration *bool  `json:"suppressRegistration,omitempty"`
-}
+// It is an alias because the API takes the same Package schema on create and update.
+type RequestPackage = ResourcePackage
 
 // CreateResponse is the response for CreatePackage.
 type CreateResponse struct {

@@ -121,7 +121,7 @@ func (s *VolumePurchasingLocations) UpdateByIDV1(ctx context.Context, id string,
 
 	resp, err := s.client.NewRequest(ctx).
 		SetHeader("Accept", constants.ApplicationJSON).
-		SetHeader("Content-Type", constants.ApplicationJSON).
+		SetHeader("Content-Type", constants.ApplicationMergePatchJSON).
 		SetBody(request).
 		SetResult(&result).
 		Patch(endpoint)
@@ -162,9 +162,11 @@ func (s *VolumePurchasingLocations) ReclaimVolumePurchasingLocationByIDV1(ctx co
 
 	endpoint := fmt.Sprintf("%s/%s/reclaim", constants.EndpointJamfProVolumePurchasingLocationsV1, id)
 
+	// The body is the literal null the previous SDK sent.
 	resp, err := s.client.NewRequest(ctx).
 		SetHeader("Accept", constants.ApplicationJSON).
 		SetHeader("Content-Type", constants.ApplicationJSON).
+		SetBody(json.RawMessage("null")).
 		Post(endpoint)
 	if err != nil {
 		return resp, err
