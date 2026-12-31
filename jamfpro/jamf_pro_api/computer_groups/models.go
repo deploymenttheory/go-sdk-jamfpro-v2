@@ -97,8 +97,8 @@ type CriterionV3 struct {
 	AndOr        string `json:"andOr"`
 	SearchType   string `json:"searchType"`
 	Value        string `json:"value"`
-	OpeningParen bool   `json:"openingParen"`
-	ClosingParen bool   `json:"closingParen"`
+	OpeningParen bool   `json:"openingParen,omitempty"`
+	ClosingParen bool   `json:"closingParen,omitempty"`
 }
 
 // ResourceSmartGroupV3 is a smart computer group as returned by the v3 endpoints.
@@ -123,7 +123,7 @@ type RequestSmartGroupV3 struct {
 	Name        string        `json:"name"`
 	Description string        `json:"description,omitempty"`
 	SiteID      string        `json:"siteId,omitempty"`
-	Criteria    []CriterionV3 `json:"criteria"`
+	Criteria    []CriterionV3 `json:"criteria,omitempty"`
 }
 
 // ResourceStaticGroupV3 is a static computer group as returned by the v3 list/get endpoints.

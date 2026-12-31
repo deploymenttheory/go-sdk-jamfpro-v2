@@ -194,3 +194,10 @@ func TestUnit_Create_ZeroesAllLocks(t *testing.T) {
 	assert.Zero(t, got.Purchasing.VersionLock)
 	assert.Zero(t, got.Account.VersionLock)
 }
+
+func TestUnit_IsConflict(t *testing.T) {
+	assert.True(t, isConflict(respWith(t, http.StatusConflict)))
+	assert.True(t, isConflict(respWith(t, http.StatusPreconditionFailed)))
+	assert.False(t, isConflict(respWith(t, http.StatusInternalServerError)))
+	assert.False(t, isConflict(nil))
+}

@@ -122,12 +122,6 @@ func (s *EnrollmentCustomizationPreview) CreateLdapPanel(ctx context.Context, id
 	if request == nil {
 		return nil, nil, fmt.Errorf("request is required")
 	}
-	if request.DisplayName == "" {
-		return nil, nil, fmt.Errorf("display name is required")
-	}
-	if request.Title == "" {
-		return nil, nil, fmt.Errorf("title is required")
-	}
 
 	endpoint := fmt.Sprintf("%s/%s/ldap", constants.EndpointJamfProEnrollmentCustomizationPreviewV1, id)
 
@@ -183,12 +177,6 @@ func (s *EnrollmentCustomizationPreview) UpdateLdapPanel(ctx context.Context, id
 	if request == nil {
 		return nil, nil, fmt.Errorf("request is required")
 	}
-	if request.DisplayName == "" {
-		return nil, nil, fmt.Errorf("display name is required")
-	}
-	if request.Title == "" {
-		return nil, nil, fmt.Errorf("title is required")
-	}
 
 	endpoint := fmt.Sprintf("%s/%s/ldap/%s", constants.EndpointJamfProEnrollmentCustomizationPreviewV1, id, panelID)
 
@@ -237,9 +225,6 @@ func (s *EnrollmentCustomizationPreview) CreateSsoPanel(ctx context.Context, id 
 	}
 	if request == nil {
 		return nil, nil, fmt.Errorf("request is required")
-	}
-	if request.DisplayName == "" {
-		return nil, nil, fmt.Errorf("display name is required")
 	}
 
 	endpoint := fmt.Sprintf("%s/%s/sso", constants.EndpointJamfProEnrollmentCustomizationPreviewV1, id)
@@ -296,9 +281,6 @@ func (s *EnrollmentCustomizationPreview) UpdateSsoPanel(ctx context.Context, id,
 	if request == nil {
 		return nil, nil, fmt.Errorf("request is required")
 	}
-	if request.DisplayName == "" {
-		return nil, nil, fmt.Errorf("display name is required")
-	}
 
 	endpoint := fmt.Sprintf("%s/%s/sso/%s", constants.EndpointJamfProEnrollmentCustomizationPreviewV1, id, panelID)
 
@@ -347,15 +329,6 @@ func (s *EnrollmentCustomizationPreview) CreateTextPanel(ctx context.Context, id
 	}
 	if request == nil {
 		return nil, nil, fmt.Errorf("request is required")
-	}
-	if request.DisplayName == "" {
-		return nil, nil, fmt.Errorf("display name is required")
-	}
-	if request.Title == "" {
-		return nil, nil, fmt.Errorf("title is required")
-	}
-	if request.Body == "" {
-		return nil, nil, fmt.Errorf("body is required")
 	}
 
 	endpoint := fmt.Sprintf("%s/%s/text", constants.EndpointJamfProEnrollmentCustomizationPreviewV1, id)
@@ -411,15 +384,6 @@ func (s *EnrollmentCustomizationPreview) UpdateTextPanel(ctx context.Context, id
 	}
 	if request == nil {
 		return nil, nil, fmt.Errorf("request is required")
-	}
-	if request.DisplayName == "" {
-		return nil, nil, fmt.Errorf("display name is required")
-	}
-	if request.Title == "" {
-		return nil, nil, fmt.Errorf("title is required")
-	}
-	if request.Body == "" {
-		return nil, nil, fmt.Errorf("body is required")
 	}
 
 	endpoint := fmt.Sprintf("%s/%s/text/%s", constants.EndpointJamfProEnrollmentCustomizationPreviewV1, id, panelID)

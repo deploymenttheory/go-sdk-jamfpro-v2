@@ -2,10 +2,15 @@ package self_service_branding_upload
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
 
+	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/client"
+	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/config"
+	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/constants"
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/jamf_pro_api/self_service_branding_upload/mocks"
 	"github.com/stretchr/testify/require"
 )
@@ -74,8 +79,37 @@ func TestUnit_SelfServiceBrandingUpload_Upload_Error(t *testing.T) {
 	_ = resp
 }
 
-func TestUnit_SelfServiceBrandingUpload_imageContentType(t *testing.T) {
-	require.Equal(t, "image/png", imageContentType("branding.png"))
-	require.Equal(t, "image/jpeg", imageContentType("branding.jpg"))
-	require.Equal(t, "image/png", imageContentType("branding"))
+// The name of a downloaded file must not change the part's content type.
+func TestUnit_SelfServiceBrandingUpload_Upload_AlwaysPNG(t *testing.T) {
+	var got []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path != "/api/self-service/branding/images" {
+			_, _ = w.Write([]byte(`{"access_token":"t","expires_in":3600}`))
+			return
+		}
+		_, header, err := r.FormFile("file")
+		if err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		got = append(got, header.Header.Get("Content-Type"))
+		_, _ = w.Write([]byte(`{"url":"u"}`))
+	}))
+	defer srv.Close()
+
+	transport, err := client.NewTransport(&config.AuthConfig{
+		InstanceDomain: srv.URL,
+		AuthMethod:     constants.AuthMethodOAuth2,
+		ClientID:       "id",
+		ClientSecret:   "secret",
+	})
+	require.NoError(t, err)
+	svc := NewSelfServiceBrandingUpload(transport)
+
+	for _, name := range []string{"a.png", "a.jpg", "a.bin", "a"} {
+		_, _, err := svc.Upload(context.Background(), strings.NewReader("x"), 1, name)
+		require.NoError(t, err)
+	}
+	require.Equal(t, []string{"image/png", "image/png", "image/png", "image/png"}, got)
 }

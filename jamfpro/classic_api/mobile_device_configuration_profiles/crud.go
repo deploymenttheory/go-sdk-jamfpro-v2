@@ -217,6 +217,8 @@ func (s *MobileDeviceConfigurationProfiles) Create(ctx context.Context, req *Req
 // 4. Injects them into the new plist to maintain UUID continuity
 // 5. Sends the update request with preserved UUIDs
 //
+// Set req.SkipUUIDPreservation to leave out steps 1, 3 and 4.
+//
 // Jamf Pro modifies the top-level PayloadUUID and PayloadIdentifier upon profile creation.
 // If these UUIDs are not preserved during updates, Jamf Pro treats the update as a brand
 // new plist, which can cause configuration issues.
@@ -243,7 +245,9 @@ func (s *MobileDeviceConfigurationProfiles) UpdateByID(ctx context.Context, id i
 		if err == nil {
 			req.General.Payloads = string(strippedPayloads)
 		}
+	}
 
+	if req.General.Payloads != "" && !req.SkipUUIDPreservation {
 		existingProfile, _, err := s.GetByID(ctx, id)
 		if err != nil {
 			return nil, nil, fmt.Errorf("failed to get existing profile for UUID preservation: %w", err)
@@ -285,6 +289,8 @@ func (s *MobileDeviceConfigurationProfiles) UpdateByID(ctx context.Context, id i
 // 4. Injects them into the new plist to maintain UUID continuity
 // 5. Sends the update request with preserved UUIDs
 //
+// Set req.SkipUUIDPreservation to leave out steps 1, 3 and 4.
+//
 // Jamf Pro modifies the top-level PayloadUUID and PayloadIdentifier upon profile creation.
 // If these UUIDs are not preserved during updates, Jamf Pro treats the update as a brand
 // new plist, which can cause configuration issues.
@@ -311,7 +317,9 @@ func (s *MobileDeviceConfigurationProfiles) UpdateByName(ctx context.Context, na
 		if err == nil {
 			req.General.Payloads = string(strippedPayloads)
 		}
+	}
 
+	if req.General.Payloads != "" && !req.SkipUUIDPreservation {
 		existingProfile, _, err := s.GetByName(ctx, name)
 		if err != nil {
 			return nil, nil, fmt.Errorf("failed to get existing profile for UUID preservation: %w", err)

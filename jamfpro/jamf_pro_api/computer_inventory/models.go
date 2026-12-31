@@ -668,3 +668,13 @@ type ResponseRemoveMDMProfile struct {
 type RequestEraseDeviceComputer struct {
 	Pin *string `json:"pin,omitempty"`
 }
+
+// ResourceComputerInventoryRemovedInV4 holds the v1 data that v4 no longer
+// serves; the other v1 fields are left undecoded.
+type ResourceComputerInventoryRemovedInV4 struct {
+	General struct {
+		LastReportedIp string `json:"lastReportedIp"`
+	} `json:"general"`
+	Plugins []ComputerInventorySubsetPlugin `json:"plugins"`
+	Fonts   []ComputerInventorySubsetFont   `json:"fonts"`
+}

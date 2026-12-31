@@ -110,6 +110,20 @@ func TestUnit_MobileDevices_GetDetailV2(t *testing.T) {
 	assert.True(t, device.Applications[0].AppClip)
 }
 
+func TestUnit_MobileDevices_GetDetailV2_RepeatsSections(t *testing.T) {
+	mock := mocks.NewMobileDevicesMock()
+	mock.RegisterRawBody("GET", "/api/v2/mobile-devices/detail?section=GENERAL&section=HARDWARE", 200,
+		[]byte(`{"totalCount":1,"results":[{"mobileDeviceId":"1"}]}`))
+	query := map[string]string{"section": "GENERAL,HARDWARE", "filter": `serialNumber=="A"`}
+
+	result, _, err := NewMobileDevices(mock).GetDetailV2(context.Background(), query)
+
+	require.NoError(t, err)
+	require.Len(t, result.Results, 1)
+	assert.Equal(t, map[string]string{"filter": `serialNumber=="A"`}, mock.LastRSQLQuery)
+	assert.Equal(t, "GENERAL,HARDWARE", query["section"], "the caller's map must not change")
+}
+
 func TestUnit_MobileDevices_GetDetailByIDV2(t *testing.T) {
 	mock := mocks.NewMobileDevicesMock()
 	mock.RegisterGetDetailByIDMock("1")

@@ -38,6 +38,10 @@ type RequestResource struct {
 	General     SubsetGeneral      `xml:"general"`
 	Scope       *SubsetScope       `xml:"scope,omitempty"`
 	SelfService *SubsetSelfService `xml:"self_service,omitempty"`
+
+	// SkipUUIDPreservation makes the update methods send General.Payloads as given, for callers that
+	// already set the PayloadUUID and PayloadIdentifier values. It is not sent to Jamf Pro.
+	SkipUUIDPreservation bool `xml:"-"`
 }
 
 // CreateUpdateResponse represents the response from Create/Update operations.

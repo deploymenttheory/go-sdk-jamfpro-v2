@@ -10,13 +10,3 @@ const (
 	SelfServiceEntityTypeOsXPatchPolicy   = "OS_X_PATCH_POLICY"
 	SelfServiceEntityTypeUnknown          = "UNKNOWN"
 )
-
-var validSelfServiceEntityTypes = map[string]struct{}{
-	SelfServiceEntityTypeOsXPolicy:        {},
-	SelfServiceEntityTypeOsXConfigProfile: {},
-	SelfServiceEntityTypeOsXMacApp:        {},
-	SelfServiceEntityTypeOsXAppInstaller:  {},
-	SelfServiceEntityTypeOsXEbook:         {},
-	SelfServiceEntityTypeOsXPatchPolicy:   {},
-	SelfServiceEntityTypeUnknown:          {},
-}

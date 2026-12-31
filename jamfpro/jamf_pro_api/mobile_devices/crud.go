@@ -4,6 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
+	"net/url"
+	"strings"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/client"
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/constants"
@@ -80,13 +83,19 @@ func (s *MobileDevices) GetByIDV2(ctx context.Context, id string) (*ResourceMobi
 
 // GetDetailV2 returns a paginated list of full mobile device inventory records.
 // URL: GET /api/v2/mobile-devices/detail
-// query supports: section (repeatable; a map[string]string holds a single value
-// — callers needing multiple sections may pass a comma-joined value), sort,
-// filter, page, page-size, and exception-handling (STRICT default / LENIENT,
+// query supports: section (comma-joined for several, each sent as its own
+// section parameter), sort, filter, page, page-size, and exception-handling (STRICT default / LENIENT,
 // Jamf Pro 11.29+). page and page-size are managed internally by GetPaginated.
 // Jamf Pro API docs: https://developer.jamf.com/jamf-pro/reference/get_v2-mobile-devices-detail
 func (s *MobileDevices) GetDetailV2(ctx context.Context, query map[string]string) (*MobileDeviceDetailListResponse, *resty.Response, error) {
 	endpoint := constants.EndpointJamfProMobileDevicesDetailV2
+
+	// SetQueryParams sends a key once, so repeated sections go in the endpoint.
+	if sections := query["section"]; sections != "" {
+		endpoint += "?" + url.Values{"section": strings.Split(sections, ",")}.Encode()
+		query = maps.Clone(query)
+		delete(query, "section")
+	}
 
 	var result MobileDeviceDetailListResponse
 

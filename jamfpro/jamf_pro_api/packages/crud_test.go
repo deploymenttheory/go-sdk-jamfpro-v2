@@ -105,7 +105,6 @@ func TestUnit_Packages_GetByID_NotFound(t *testing.T) {
 
 func TestUnit_Packages_Create_Success(t *testing.T) {
 	svc, mock := setupMockService(t)
-	mock.RegisterGetCloudDistributionPointMock("JAMF_CLOUD")
 	mock.RegisterCreatePackageMock()
 
 	req := &RequestPackage{
@@ -207,19 +206,18 @@ func TestUnit_Packages_DeletePackageManifestV1_Success(t *testing.T) {
 
 func TestUnit_Packages_Create_CDPNotEnabled(t *testing.T) {
 	svc, mock := setupMockService(t)
+	// Packages can live on file share distribution points only, so create must not depend on the CDP.
 	mock.RegisterGetCloudDistributionPointMock("NONE")
+	mock.RegisterCreatePackageMock()
 
 	req := &RequestPackage{PackageName: "Test", FileName: "test.pkg", CategoryID: "1", Priority: 1}
-	result, resp, err := svc.CreateV1(context.Background(), req)
-	assert.Error(t, err)
-	assert.Nil(t, result)
-	assert.Nil(t, resp)
-	assert.Contains(t, err.Error(), "content delivery network")
+	result, _, err := svc.CreateV1(context.Background(), req)
+	require.NoError(t, err)
+	assert.Equal(t, "3", result.ID)
 }
 
 func TestUnit_Packages_Create_Conflict(t *testing.T) {
 	svc, mock := setupMockService(t)
-	mock.RegisterGetCloudDistributionPointMock("JAMF_CLOUD")
 	mock.RegisterConflictErrorMock()
 
 	req := &RequestPackage{
@@ -515,7 +513,6 @@ func TestUnit_Packages_CreateAndUpload_Success(t *testing.T) {
 	hash, err := crypto.CalculateSHA3_512(pkgPath)
 	require.NoError(t, err)
 
-	mock.RegisterGetCloudDistributionPointMock("JAMF_CLOUD")
 	mock.RegisterCreatePackageMock()
 	mock.RegisterUploadPackageMockForID("3")
 	mock.RegisterRefreshCloudDistributionPointMock()
@@ -585,7 +582,6 @@ func TestUnit_Packages_CreateAndUpload_HashVerificationFailed(t *testing.T) {
 	pkgPath := filepath.Join(tmp, "test.pkg")
 	require.NoError(t, os.WriteFile(pkgPath, []byte("test content"), 0644))
 
-	mock.RegisterGetCloudDistributionPointMock("JAMF_CLOUD")
 	mock.RegisterCreatePackageMock()
 	mock.RegisterUploadPackageMockForID("3")
 	mock.RegisterRefreshCloudDistributionPointMock()
@@ -622,7 +618,6 @@ func TestUnit_Packages_CreateAndUpload_CreateError(t *testing.T) {
 	pkgPath := filepath.Join(tmp, "test.pkg")
 	require.NoError(t, os.WriteFile(pkgPath, []byte("x"), 0644))
 
-	mock.RegisterGetCloudDistributionPointMock("JAMF_CLOUD")
 	mock.RegisterConflictErrorMock() // Create returns 409
 
 	req := &RequestPackage{
@@ -653,7 +648,6 @@ func TestUnit_Packages_CreateAndUpload_UploadError(t *testing.T) {
 	pkgPath := filepath.Join(tmp, "test.pkg")
 	require.NoError(t, os.WriteFile(pkgPath, []byte("x"), 0644))
 
-	mock.RegisterGetCloudDistributionPointMock("JAMF_CLOUD")
 	mock.RegisterCreatePackageMock()
 	mock.RegisterAPIError("POST", "/api/v1/packages/3/upload", 500, "upload failed")
 

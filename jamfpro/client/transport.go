@@ -149,7 +149,7 @@ func NewTransport(authConfig *config.AuthConfig, opts ...ClientOption) (*Transpo
 	restyClient := resty.New()
 	restyClient.SetBaseURL(baseURL)
 	restyClient.SetTimeout(timeout)
-	restyClient.SetRetryCount(retryCount)
+	restyClient.SetRetryCount(max(retryCount, 0))
 	restyClient.SetRetryWaitTime(retryWait)
 	restyClient.SetRetryMaxWaitTime(retryMaxWait)
 	restyClient.SetHeader("User-Agent", userAgent)

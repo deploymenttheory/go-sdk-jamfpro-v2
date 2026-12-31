@@ -2,6 +2,7 @@ package printers
 
 import (
 	"context"
+	"encoding/xml"
 	"testing"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/classic_api/printers/mocks"
@@ -281,4 +282,13 @@ func TestUnit_Printers_DeleteByName_EmptyName(t *testing.T) {
 	assert.Error(t, err)
 	assert.Nil(t, resp)
 	assert.Contains(t, err.Error(), "printer name is required")
+}
+
+func TestUnit_Printers_RequestPrinter_SendsEmptyFields(t *testing.T) {
+	body, err := xml.Marshal(&RequestPrinter{Name: "Office Printer"})
+	require.NoError(t, err)
+
+	for _, field := range []string{"category", "uri", "CUPS_name", "location", "model", "info", "notes", "ppd", "ppd_path", "ppd_contents"} {
+		assert.Contains(t, string(body), "<"+field+"></"+field+">")
+	}
 }

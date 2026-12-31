@@ -95,6 +95,7 @@ type ListDeploymentsResponse struct {
 }
 
 // RequestDeployment is the body for creating and updating deployments.
+// Both settings objects are sent even when unset.
 type RequestDeployment struct {
 	Name                            string                               `json:"name,omitempty"`
 	Enabled                         *bool                                 `json:"enabled"`
@@ -107,8 +108,8 @@ type RequestDeployment struct {
 	InstallPredefinedConfigProfiles *bool                                `json:"installPredefinedConfigProfiles"`
 	TitleAvailableInAis             *bool                                `json:"titleAvailableInAis"`
 	TriggerAdminNotifications       *bool                                `json:"triggerAdminNotifications"`
-	NotificationSettings            *DeploymentSubsetNotificationSettings `json:"notificationSettings,omitempty"`
-	SelfServiceSettings             *DeploymentSubsetSelfServiceSettings  `json:"selfServiceSettings,omitempty"`
+	NotificationSettings            DeploymentSubsetNotificationSettings  `json:"notificationSettings"`
+	SelfServiceSettings             DeploymentSubsetSelfServiceSettings   `json:"selfServiceSettings"`
 	SelectedVersion                 string                               `json:"selectedVersion,omitempty"`
 }
 

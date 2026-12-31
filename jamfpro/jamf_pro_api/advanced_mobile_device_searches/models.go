@@ -18,13 +18,13 @@ type ResourceAdvancedMobileDeviceSearch struct {
 	ID            string               `json:"id,omitempty"`
 	Name          string               `json:"name"`
 	Criteria      []CriteriaJamfProAPI `json:"criteria"`
-	DisplayFields []string             `json:"displayFields,omitempty"` // optional
+	DisplayFields []string             `json:"displayFields"` // sent even when empty, so that the list can be cleared
 	SiteId        *string              `json:"siteId,omitempty"`
 }
 
 // ListResponse is the response for ListV1.
 type ListResponse struct {
-	TotalCount int                               `json:"totalCount"`
+	TotalCount int                                  `json:"totalCount"`
 	Results    []ResourceAdvancedMobileDeviceSearch `json:"results"`
 }
 

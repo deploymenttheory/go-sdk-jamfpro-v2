@@ -11,7 +11,8 @@ Differences in v4 (`/api/v4/computers-inventory`):
 - `general.lastReportedIp` removed — use `general.lastReportedIpV4`
 - `general.lastCheckIn` added
 - the `plugins` and `fonts` sections were removed, along with the `PLUGINS` and `FONTS`
-  section enum members (use `ComputerSectionV4*` constants with v4)
+  section enum members (use `ComputerSectionV4*` constants with v4);
+  `GetRemovedInV4ByIDV1` still reads them and `general.lastReportedIp`
 - `POST /v4/computers-inventory/{id}/erase` and `.../remove-mdm-profile` replace the
   singular `/api/v1/computer-inventory/{id}/...` action paths
 

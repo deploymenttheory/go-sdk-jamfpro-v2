@@ -27,3 +27,22 @@ func TestUnit_ComputerPrestages_EmptyLocationAndPurchasingFieldsAreSent(t *testi
 func TestUnit_ComputerPrestages_PrefillTypeUnknownIsAccepted(t *testing.T) {
 	require.NoError(t, validatePrefillType("UNKNOWN"))
 }
+
+func TestUnit_ComputerPrestages_BlankValuesAreSent(t *testing.T) {
+	body, err := json.Marshal(ResourceComputerPrestage{
+		PrestageInstalledProfileIds: []string{},
+		CustomPackageIds:            []string{},
+		AccountSettings:             &AccountSettings{},
+	})
+	require.NoError(t, err)
+	var got map[string]any
+	require.NoError(t, json.Unmarshal(body, &got))
+
+	for _, key := range []string{"id", "supportPhoneNumber", "supportEmailAddress", "department", "authenticationPrompt", "deviceEnrollmentProgramInstanceId"} {
+		require.Equal(t, "", got[key], key)
+	}
+	require.Equal(t, []any{}, got["prestageInstalledProfileIds"])
+	require.Equal(t, []any{}, got["customPackageIds"])
+	require.Equal(t, float64(0), got["versionLock"])
+	require.Equal(t, map[string]any{"versionLock": float64(0), "userAccountType": "", "prefillAccountFullName": "", "prefillAccountUserName": ""}, got["accountSettings"])
+}

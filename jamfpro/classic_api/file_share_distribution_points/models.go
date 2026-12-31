@@ -55,16 +55,16 @@ type DistributionPointListItem struct {
 type RequestFileShareDistributionPoint struct {
 	XMLName                  xml.Name `xml:"distribution_point"`
 	Name                     string   `xml:"name"`
-	IPAddress                string   `xml:"ipAddress,omitempty"`
+	IPAddress                string   `xml:"ipAddress"`
 	IPAddressAlt             string   `xml:"ip_address"`
 	IsMaster                 bool     `xml:"is_master"`
 	FailoverPoint            string   `xml:"failover_point"`
-	FailoverPointURL         string   `xml:"failover_point_url,omitempty"`
+	FailoverPointURL         string   `xml:"failover_point_url"`
 	EnableLoadBalancing      bool     `xml:"enable_load_balancing"`
-	LocalPath                string   `xml:"local_path,omitempty"`
-	SSHUsername              string   `xml:"ssh_username,omitempty"`
-	Password                 string   `xml:"password,omitempty"`
-	ConnectionType           string   `xml:"connection_type,omitempty"`
+	LocalPath                string   `xml:"local_path"`
+	SSHUsername              string   `xml:"ssh_username"`
+	Password                 string   `xml:"password"`
+	ConnectionType           string   `xml:"connection_type"`
 	ShareName                string   `xml:"share_name"`
 	WorkgroupOrDomain        string   `xml:"workgroup_or_domain"`
 	SharePort                int      `xml:"share_port"`
@@ -73,9 +73,9 @@ type RequestFileShareDistributionPoint struct {
 	ReadWriteUsername        string   `xml:"read_write_username"`
 	ReadWritePassword        string   `xml:"read_write_password"`
 	HTTPDownloadsEnabled     bool     `xml:"http_downloads_enabled"`
-	HTTPURL                  string   `xml:"http_url,omitempty"`
+	HTTPURL                  string   `xml:"http_url"`
 	Context                  string   `xml:"context"`
-	Protocol                 string   `xml:"protocol,omitempty"`
+	Protocol                 string   `xml:"protocol"`
 	Port                     int      `xml:"port"`
 	NoAuthenticationRequired bool     `xml:"no_authentication_required"`
 	UsernamePasswordRequired bool     `xml:"username_password_required"`
@@ -85,8 +85,7 @@ type RequestFileShareDistributionPoint struct {
 
 // CreateUpdateResponse represents the response from Create/Update operations.
 // The Classic API returns only the ID for these operations.
-// Note: The API returns <file_share_distribution_point> for Create/Update operations.
+// No XMLName, so that any root element name is accepted.
 type CreateUpdateResponse struct {
-	XMLName xml.Name `xml:"file_share_distribution_point"`
-	ID      int      `xml:"id"`
+	ID int `xml:"id"`
 }

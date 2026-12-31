@@ -23,14 +23,15 @@ type ListResponse struct {
 }
 
 // RequestBuilding is the body for creating and updating buildings.
+// Address fields are sent when empty so that an update can clear them.
 type RequestBuilding struct {
 	Name           string `json:"name"` // required
-	StreetAddress1 string `json:"streetAddress1,omitempty"`
-	StreetAddress2 string `json:"streetAddress2,omitempty"`
-	City           string `json:"city,omitempty"`
-	StateProvince  string `json:"stateProvince,omitempty"`
-	ZipPostalCode  string `json:"zipPostalCode,omitempty"`
-	Country        string `json:"country,omitempty"`
+	StreetAddress1 string `json:"streetAddress1"`
+	StreetAddress2 string `json:"streetAddress2"`
+	City           string `json:"city"`
+	StateProvince  string `json:"stateProvince"`
+	ZipPostalCode  string `json:"zipPostalCode"`
+	Country        string `json:"country"`
 }
 
 // CreateResponse is the response for CreateBuilding.

@@ -50,24 +50,26 @@ type CreateResponse struct {
 }
 
 // ResourceComputerPrestage represents a computer prestage (v3 API).
+// Fields without omitempty are sent when blank or zero, so that an update can clear them.
+// The omitzero lists are sent when empty but left out when nil.
 type ResourceComputerPrestage struct {
-	ID                                             string                `json:"id,omitempty"`
-	VersionLock                                    int                   `json:"versionLock,omitempty"`
+	ID                                             string                `json:"id"`
+	VersionLock                                    int                   `json:"versionLock"`
 	DisplayName                                    string                `json:"displayName,omitempty"`
 	Mandatory                                      *bool                 `json:"mandatory,omitempty"`
 	MDMRemovable                                   *bool                 `json:"mdmRemovable,omitempty"`
-	SupportPhoneNumber                             string                `json:"supportPhoneNumber,omitempty"`
-	SupportEmailAddress                            string                `json:"supportEmailAddress,omitempty"`
-	Department                                     string                `json:"department,omitempty"`
+	SupportPhoneNumber                             string                `json:"supportPhoneNumber"`
+	SupportEmailAddress                            string                `json:"supportEmailAddress"`
+	Department                                     string                `json:"department"`
 	DefaultPrestage                                *bool                 `json:"defaultPrestage,omitempty"`
 	EnrollmentSiteId                               string                `json:"enrollmentSiteId,omitempty"`
 	KeepExistingSiteMembership                     *bool                 `json:"keepExistingSiteMembership,omitempty"`
 	KeepExistingLocationInformation                *bool                 `json:"keepExistingLocationInformation,omitempty"`
 	RequireAuthentication                          *bool                 `json:"requireAuthentication,omitempty"`
-	AuthenticationPrompt                           string                `json:"authenticationPrompt,omitempty"`
+	AuthenticationPrompt                           string                `json:"authenticationPrompt"`
 	PreventActivationLock                          *bool                 `json:"preventActivationLock,omitempty"`
 	EnableDeviceBasedActivationLock                *bool                 `json:"enableDeviceBasedActivationLock,omitempty"`
-	DeviceEnrollmentProgramInstanceId              string                `json:"deviceEnrollmentProgramInstanceId,omitempty"`
+	DeviceEnrollmentProgramInstanceId              string                `json:"deviceEnrollmentProgramInstanceId"`
 	SkipSetupItems                                 *SkipSetupItems       `json:"skipSetupItems,omitempty"`
 	LocationInformation                            LocationInformation   `json:"locationInformation,omitempty"`
 	PurchasingInformation                          PurchasingInformation `json:"purchasingInformation,omitempty"`
@@ -77,8 +79,8 @@ type ResourceComputerPrestage struct {
 	Region                                         string                `json:"region,omitempty"`
 	AutoAdvanceSetup                               *bool                 `json:"autoAdvanceSetup,omitempty"`
 	InstallProfilesDuringSetup                     *bool                 `json:"installProfilesDuringSetup,omitempty"`
-	PrestageInstalledProfileIds                    []string              `json:"prestageInstalledProfileIds,omitempty"`
-	CustomPackageIds                               []string              `json:"customPackageIds,omitempty"`
+	PrestageInstalledProfileIds                    []string              `json:"prestageInstalledProfileIds,omitzero"`
+	CustomPackageIds                               []string              `json:"customPackageIds,omitzero"`
 	CustomPackageDistributionPointId               string                `json:"customPackageDistributionPointId,omitempty"`
 	EnableRecoveryLock                             *bool                 `json:"enableRecoveryLock,omitempty"`
 	RecoveryLockPasswordType                       string                `json:"recoveryLockPasswordType,omitempty"`
@@ -180,18 +182,18 @@ type PurchasingInformation struct {
 // AccountSettings represents account settings subset.
 type AccountSettings struct {
 	ID                                      string `json:"id,omitempty"`
-	VersionLock                             int    `json:"versionLock,omitempty"`
+	VersionLock                             int    `json:"versionLock"`
 	PayloadConfigured                       *bool  `json:"payloadConfigured,omitempty"`
 	LocalAdminAccountEnabled                *bool  `json:"localAdminAccountEnabled,omitempty"`
 	AdminUsername                           string `json:"adminUsername,omitempty"`
 	AdminPassword                           string `json:"adminPassword,omitempty"`
 	HiddenAdminAccount                      *bool  `json:"hiddenAdminAccount,omitempty"`
 	LocalUserManaged                        *bool  `json:"localUserManaged,omitempty"`
-	UserAccountType                         string `json:"userAccountType,omitempty"`
+	UserAccountType                         string `json:"userAccountType"`
 	PrefillPrimaryAccountInfoFeatureEnabled *bool  `json:"prefillPrimaryAccountInfoFeatureEnabled,omitempty"`
 	PrefillType                             string `json:"prefillType,omitempty"`
-	PrefillAccountFullName                  string `json:"prefillAccountFullName,omitempty"`
-	PrefillAccountUserName                  string `json:"prefillAccountUserName,omitempty"`
+	PrefillAccountFullName                  string `json:"prefillAccountFullName"`
+	PrefillAccountUserName                  string `json:"prefillAccountUserName"`
 	PreventPrefillInfoFromModification      *bool  `json:"preventPrefillInfoFromModification,omitempty"`
 }
 

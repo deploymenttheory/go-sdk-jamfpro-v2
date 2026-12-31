@@ -4,9 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"mime"
 	"os"
-	"path"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/client"
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/constants"
@@ -27,6 +25,7 @@ func NewSelfServiceBrandingUpload(client client.Client) *SelfServiceBrandingUplo
 }
 
 // Upload uploads a branding image file (multipart/form-data, field "file").
+// The file part is always labelled image/png, whatever the file is called.
 // URL: POST /api/self-service/branding/images
 // Jamf Pro API docs: https://developer.jamf.com/jamf-pro/reference/post_self-service-branding-images
 func (s *SelfServiceBrandingUpload) Upload(ctx context.Context, fileReader io.Reader, fileSize int64, fileName string) (*ResourceBrandingImage, *resty.Response, error) {
@@ -40,7 +39,7 @@ func (s *SelfServiceBrandingUpload) Upload(ctx context.Context, fileReader io.Re
 
 	resp, err := s.client.NewRequest(ctx).
 		SetHeader("Content-Type", constants.MultipartFormData).
-		SetMultipartFileWithContentType("file", fileName, imageContentType(fileName), fileReader, fileSize, nil).
+		SetMultipartFileWithContentType("file", fileName, "image/png", fileReader, fileSize, nil).
 		SetResult(&result).
 		Post(endpoint)
 	if err != nil {
@@ -65,13 +64,4 @@ func (s *SelfServiceBrandingUpload) UploadFromFile(ctx context.Context, filePath
 		name = "branding.png"
 	}
 	return s.Upload(ctx, f, info.Size(), name)
-}
-
-// imageContentType returns the file part's Content-Type for fileName.
-// Jamf Pro answers 400 INVALID_CONTENT to an image sent as application/octet-stream.
-func imageContentType(fileName string) string {
-	if ct := mime.TypeByExtension(path.Ext(fileName)); ct != "" {
-		return ct
-	}
-	return "image/png"
 }

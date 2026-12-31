@@ -325,3 +325,18 @@ func TestUnit_ComputerInventory_EraseByIDV4_NilRequest(t *testing.T) {
 	assert.Nil(t, resp)
 	assert.Contains(t, err.Error(), "request is required")
 }
+
+func TestUnit_ComputerInventory_GetRemovedInV4ByIDV1(t *testing.T) {
+	mock := mocks.NewComputerInventoryMock()
+	mock.RegisterGetRemovedInV4ByIDV1Mock("1")
+
+	result, resp, err := NewComputerInventory(mock).GetRemovedInV4ByIDV1(context.Background(), "1")
+
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Len(t, result.Plugins, 1)
+	require.Len(t, result.Fonts, 1)
+	assert.Equal(t, "192.0.2.1", result.General.LastReportedIp)
+	assert.Equal(t, "plugin name", result.Plugins[0].Name)
+	assert.Equal(t, "/Library/Fonts/", result.Fonts[0].Path)
+}

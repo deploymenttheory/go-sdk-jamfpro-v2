@@ -90,7 +90,7 @@ func (s *ComputerExtensionAttributes) CreateV1(ctx context.Context, request *Req
 	}
 
 	if _, ok := validDataTypes[request.DataType]; !ok {
-		return nil, nil, fmt.Errorf("invalid dataType %q: must be one of STRING, INTEGER, DATE_TIME", request.DataType)
+		return nil, nil, fmt.Errorf("invalid dataType %q: must be one of STRING, INTEGER, DATE_TIME, DATE, String", request.DataType)
 	}
 
 	if _, ok := validInventoryDisplayTypes[request.InventoryDisplayType]; !ok {
@@ -132,7 +132,7 @@ func (s *ComputerExtensionAttributes) UpdateByIDV1(ctx context.Context, id strin
 	}
 
 	if _, ok := validDataTypes[request.DataType]; !ok {
-		return nil, nil, fmt.Errorf("invalid dataType %q: must be one of STRING, INTEGER, DATE_TIME", request.DataType)
+		return nil, nil, fmt.Errorf("invalid dataType %q: must be one of STRING, INTEGER, DATE_TIME, DATE, String", request.DataType)
 	}
 
 	if _, ok := validInventoryDisplayTypes[request.InventoryDisplayType]; !ok {

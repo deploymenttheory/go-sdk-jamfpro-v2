@@ -2,8 +2,15 @@ package volume_purchasing_locations
 
 import (
 	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
+	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/client"
+	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/config"
+	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/constants"
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/jamf_pro_api/volume_purchasing_locations/mocks"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -79,8 +86,8 @@ func TestUnit_VolumePurchasingLocations_UpdateByID_Success(t *testing.T) {
 	mock.RegisterUpdateMock()
 
 	req := &RequestVolumePurchasingLocation{
-		Name:                                 "VPL One Updated",
-		ServiceToken:                         "token",
+		Name:                                  "VPL One Updated",
+		ServiceToken:                          "token",
 		AutomaticallyPopulatePurchasedContent: false,
 		SendNotificationWhenNoLongerAssigned:  true,
 	}
@@ -414,4 +421,27 @@ func TestUnit_VolumePurchasingLocations_RevokeLicensesV1_Error(t *testing.T) {
 	resp, err := svc.RevokeVolumePurchasingLocationLicensesByIDV1(context.Background(), "1")
 	require.Error(t, err)
 	assert.NotNil(t, resp)
+}
+
+func TestUnit_VolumePurchasingLocations_ReclaimByIDV1_Body(t *testing.T) {
+	var got string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/api/v1/oauth/token" {
+			_, _ = w.Write([]byte(`{"access_token":"t","expires_in":3600}`))
+			return
+		}
+		body, err := io.ReadAll(r.Body)
+		assert.NoError(t, err)
+		got = strings.TrimSpace(string(body))
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer srv.Close()
+
+	transport, err := client.NewTransport(&config.AuthConfig{InstanceDomain: srv.URL, AuthMethod: constants.AuthMethodOAuth2, ClientID: "c", ClientSecret: "s"})
+	require.NoError(t, err)
+
+	_, err = NewVolumePurchasingLocations(transport).ReclaimVolumePurchasingLocationByIDV1(context.Background(), "1")
+	require.NoError(t, err)
+	assert.Equal(t, "null", got)
 }

@@ -2,6 +2,7 @@ package disk_encryption_configurations
 
 import (
 	"context"
+	"encoding/xml"
 	"testing"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/classic_api/disk_encryption_configurations/mocks"
@@ -239,4 +240,14 @@ func TestUnit_DiskEncryptionConfigurations_DeleteByName_EmptyName(t *testing.T) 
 	_, err := svc.DeleteByName(context.Background(), "")
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "disk encryption configuration name is required")
+}
+
+// =============================================================================
+// Request body
+// =============================================================================
+
+func TestUnit_DiskEncryptionConfigurations_Request_SendsBlankRecoveryKeyFields(t *testing.T) {
+	body, err := xml.Marshal(&RequestDiskEncryptionConfiguration{InstitutionalRecoveryKey: &InstitutionalRecoveryKey{}})
+	require.NoError(t, err)
+	assert.Contains(t, string(body), "<institutional_recovery_key><key></key><certificate_type></certificate_type><password></password><data></data></institutional_recovery_key>")
 }

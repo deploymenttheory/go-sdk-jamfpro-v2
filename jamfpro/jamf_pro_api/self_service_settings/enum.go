@@ -20,21 +20,3 @@ const (
 	UserLoginLevelAnonymous   = "Anonymous"
 	UserLoginLevelRequired    = "Required"
 )
-
-var validUserLoginLevels = map[string]struct{}{
-	UserLoginLevelNotRequired: {},
-	UserLoginLevelAnonymous:   {},
-	UserLoginLevelRequired:    {},
-}
-
-var validAuthTypes = map[string]struct{}{
-	AuthTypeBasic: {},
-	AuthTypeSaml:  {},
-}
-
-var validDefaultLandingPages = map[string]struct{}{
-	DefaultLandingPageHome:          {},
-	DefaultLandingPageBrowse:        {},
-	DefaultLandingPageHistory:       {},
-	DefaultLandingPageNotifications: {},
-}

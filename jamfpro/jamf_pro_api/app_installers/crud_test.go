@@ -2,6 +2,7 @@ package app_installers
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/jamf_pro_api/app_installers/mocks"
@@ -62,6 +63,13 @@ func TestUnit_AppInstallers_CreateDeploymentV1_Success(t *testing.T) {
 	require.NotNil(t, result)
 	require.Equal(t, 201, resp.StatusCode())
 	require.Equal(t, "2", result.ID)
+}
+
+func TestUnit_AppInstallers_RequestDeployment_SendsUnsetSettings(t *testing.T) {
+	body, err := json.Marshal(&RequestDeployment{})
+	require.NoError(t, err)
+	require.Contains(t, string(body), `"notificationSettings":{"relaunch":null}`)
+	require.Contains(t, string(body), `"selfServiceSettings":{"includeInFeaturedCategory":null,"includeInComplianceCategory":null,"forceViewDescription":null}`)
 }
 
 func TestUnit_AppInstallers_DeleteDeploymentByIDV1_Success(t *testing.T) {

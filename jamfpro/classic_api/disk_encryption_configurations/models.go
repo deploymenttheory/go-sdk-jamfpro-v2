@@ -4,20 +4,21 @@ import "encoding/xml"
 
 // ResourceDiskEncryptionConfiguration represents a Jamf Pro Classic API disk encryption configuration resource.
 type ResourceDiskEncryptionConfiguration struct {
-	XMLName                  xml.Name                          `xml:"disk_encryption_configuration"`
-	ID                       int                               `xml:"id"`
-	Name                     string                            `xml:"name"`
-	KeyType                  string                            `xml:"key_type,omitempty"`
-	FileVaultEnabledUsers    string                            `xml:"file_vault_enabled_users,omitempty"`
-	InstitutionalRecoveryKey *InstitutionalRecoveryKey         `xml:"institutional_recovery_key,omitempty"`
+	XMLName                  xml.Name                  `xml:"disk_encryption_configuration"`
+	ID                       int                       `xml:"id"`
+	Name                     string                    `xml:"name"`
+	KeyType                  string                    `xml:"key_type,omitempty"`
+	FileVaultEnabledUsers    string                    `xml:"file_vault_enabled_users,omitempty"`
+	InstitutionalRecoveryKey *InstitutionalRecoveryKey `xml:"institutional_recovery_key,omitempty"`
 }
 
 // InstitutionalRecoveryKey holds the institutional recovery key details for a disk encryption configuration.
+// Blank fields are sent as empty elements so they can clear a stored value.
 type InstitutionalRecoveryKey struct {
-	Key             string `xml:"key,omitempty"`
-	CertificateType string `xml:"certificate_type,omitempty"`
-	Password        string `xml:"password,omitempty"`
-	Data            string `xml:"data,omitempty"`
+	Key             string `xml:"key"`
+	CertificateType string `xml:"certificate_type"`
+	Password        string `xml:"password"`
+	Data            string `xml:"data"`
 }
 
 // ListItemDiskEncryptionConfiguration is the slim representation returned in list responses.
@@ -28,9 +29,9 @@ type ListItemDiskEncryptionConfiguration struct {
 
 // ListResponse is the response for ListDiskEncryptionConfigurations (GET /JSSResource/diskencryptionconfigurations).
 type ListResponse struct {
-	XMLName xml.Name                               `xml:"disk_encryption_configurations"`
-	Size    int                                    `xml:"size"`
-	Results []ListItemDiskEncryptionConfiguration  `xml:"disk_encryption_configuration"`
+	XMLName xml.Name                              `xml:"disk_encryption_configurations"`
+	Size    int                                   `xml:"size"`
+	Results []ListItemDiskEncryptionConfiguration `xml:"disk_encryption_configuration"`
 }
 
 // CreateUpdateResponse is the response body for create and update operations,

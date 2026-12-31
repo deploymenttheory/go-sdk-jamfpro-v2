@@ -2,6 +2,7 @@ package macos_configuration_profiles_test
 
 import (
 	"context"
+	"encoding/xml"
 	"testing"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/classic_api/macos_configuration_profiles"
@@ -590,3 +591,29 @@ func TestUnit_MacOSConfigurationProfiles_UpdateByName_ExistingProfileEmptyPayloa
 	assert.Equal(t, 1, result.ID)
 }
 
+// TestUnit_MacOSConfigurationProfiles_Update_SkipUUIDPreservation checks that the payload is sent as
+// given and that the existing profile is not fetched: no GET mock is registered.
+func TestUnit_MacOSConfigurationProfiles_Update_SkipUUIDPreservation(t *testing.T) {
+	mockClient := mocks.NewMacOSConfigurationProfilesMock()
+	mockClient.RegisterUpdateByIDMock()
+	mockClient.RegisterUpdateByNameMock()
+	svc := macos_configuration_profiles.NewMacosConfigurationProfiles(mockClient)
+
+	const payload = "&lt;plist&gt;&lt;dict/&gt;&lt;/plist&gt;"
+	req := &macos_configuration_profiles.RequestResource{
+		General:              macos_configuration_profiles.SubsetGeneral{Name: "Test Profile", Payloads: payload},
+		SkipUUIDPreservation: true,
+	}
+
+	_, _, err := svc.UpdateByID(context.Background(), 1, req)
+	require.NoError(t, err)
+	assert.Equal(t, payload, req.General.Payloads)
+
+	_, _, err = svc.UpdateByName(context.Background(), "Wi-Fi Profile", req)
+	require.NoError(t, err)
+	assert.Equal(t, payload, req.General.Payloads)
+
+	body, err := xml.Marshal(req)
+	require.NoError(t, err)
+	assert.NotContains(t, string(body), "SkipUUIDPreservation")
+}

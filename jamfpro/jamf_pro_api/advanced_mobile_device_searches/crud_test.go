@@ -2,6 +2,7 @@ package advanced_mobile_device_searches
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/jamf_pro_api/advanced_mobile_device_searches/mocks"
@@ -158,4 +159,11 @@ func TestUnit_AdvancedMobileDeviceSearches_GetChoicesV1_Success(t *testing.T) {
 	require.Equal(t, 200, resp.StatusCode())
 	require.Len(t, result.Choices, 3)
 	require.Equal(t, "iPhone", result.Choices[0])
+}
+
+// An empty list must reach Jamf, so that display fields can be cleared.
+func TestUnit_AdvancedMobileDeviceSearches_EmptyDisplayFieldsSent(t *testing.T) {
+	body, err := json.Marshal(&ResourceAdvancedMobileDeviceSearch{DisplayFields: []string{}})
+	require.NoError(t, err)
+	require.Contains(t, string(body), `"displayFields":[]`)
 }
