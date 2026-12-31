@@ -2,6 +2,7 @@ package groups
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/jamf_pro_api/groups/mocks"
@@ -70,4 +71,14 @@ func TestUnit_Groups_DeleteByIDV2(t *testing.T) {
 	resp, err := svc.DeleteByIDV2(context.Background(), "1630e1d5")
 	require.NoError(t, err)
 	assert.Equal(t, 204, resp.StatusCode())
+}
+
+func TestUnit_RequestUpdateGroupV2_Description(t *testing.T) {
+	unset, err := json.Marshal(RequestUpdateGroupV2{})
+	require.NoError(t, err)
+	assert.JSONEq(t, `{}`, string(unset))
+
+	empty, err := json.Marshal(RequestUpdateGroupV2{GroupDescription: new("")})
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"groupDescription":""}`, string(empty))
 }

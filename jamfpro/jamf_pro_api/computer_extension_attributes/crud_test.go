@@ -121,7 +121,7 @@ func TestUnit_ComputerExtensionAttributes_UpdateByID_Success(t *testing.T) {
 		Description:          "Updated",
 		DataType:             "STRING",
 		InventoryDisplayType: "GENERAL",
-		InputType:            "TEXT",
+		InputType:            InputTypeDirectoryServiceAttributeMapping,
 	}
 	result, resp, err := svc.UpdateByIDV1(context.Background(), "1", req)
 	require.NoError(t, err)

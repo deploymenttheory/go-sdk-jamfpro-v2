@@ -2,6 +2,7 @@ package computer_groups_test
 
 import (
 	"context"
+	"encoding/xml"
 	"testing"
 
 	"github.com/deploymenttheory/go-sdk-jamfpro-v2/jamfpro/classic_api/computer_groups"
@@ -341,4 +342,14 @@ func TestUnit_ComputerGroups_DeleteByName_Error(t *testing.T) {
 	svc := computer_groups.NewComputerGroups(mockClient)
 	_, err := svc.DeleteByName(context.Background(), "All Managed Clients")
 	require.Error(t, err)
+}
+
+func TestUnit_RequestComputerGroup_Members(t *testing.T) {
+	unset, err := xml.Marshal(computer_groups.RequestComputerGroup{Name: "Test"})
+	require.NoError(t, err)
+	assert.NotContains(t, string(unset), "<computers")
+
+	empty, err := xml.Marshal(computer_groups.RequestComputerGroup{Name: "Test", Computers: &[]computer_groups.Computer{}})
+	require.NoError(t, err)
+	assert.Contains(t, string(empty), "<computers></")
 }

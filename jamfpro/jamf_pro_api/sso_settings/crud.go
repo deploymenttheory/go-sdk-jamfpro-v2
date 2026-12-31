@@ -58,7 +58,8 @@ func (s *SsoSettings) UpdateV3(ctx context.Context, request *ResourceSsoSettings
 		return nil, nil, fmt.Errorf("invalid configurationType %q: must be one of SAML, OIDC, OIDC_WITH_SAML", request.ConfigurationType)
 	}
 
-	if request.OidcSettings != nil {
+	// A SAML-only configuration has no OIDC user mapping.
+	if request.OidcSettings != nil && request.OidcSettings.UserMapping != "" {
 		if _, ok := validUserMappings[request.OidcSettings.UserMapping]; !ok {
 			return nil, nil, fmt.Errorf("invalid userMapping %q: must be one of USERNAME, EMAIL", request.OidcSettings.UserMapping)
 		}

@@ -46,8 +46,8 @@ func (m *UsersMock) RegisterGetUserByNameMock() {
 }
 
 func (m *UsersMock) RegisterGetUserByEmailMock() {
-	m.Register("GET", "/JSSResource/users/email/admin@example.com", 200, "validate_list_users.xml")
-	m.Register("GET", "/JSSResource/users/email/admin%40example.com", 200, "validate_list_users.xml")
+	m.Register("GET", "/JSSResource/users/email/admin@example.com", 200, "validate_list_users_by_email.xml")
+	m.Register("GET", "/JSSResource/users/email/admin%40example.com", 200, "validate_list_users_by_email.xml")
 }
 
 func (m *UsersMock) RegisterCreateUserMock() {

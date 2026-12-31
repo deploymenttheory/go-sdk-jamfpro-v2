@@ -35,15 +35,17 @@ type MobileDeviceGroupItem struct {
 
 // RequestMobileDeviceGroup is the body for creating or updating a mobile device group.
 // The ID field is not included; the target is specified via the URL path.
+// A nil device list is left out of the request; a pointer to an empty slice sends
+// an empty list.
 type RequestMobileDeviceGroup struct {
 	XMLName               xml.Name                   `xml:"mobile_device_group"`
 	Name                  string                     `xml:"name"`
 	IsSmart               bool                       `xml:"is_smart"`
 	Site                  *models.SharedResourceSite  `xml:"site,omitempty"`
 	Criteria              *CriteriaContainer         `xml:"criteria,omitempty"`
-	MobileDevices         []MobileDeviceSubsetItem   `xml:"mobile_devices>mobile_device,omitempty"`
-	MobileDeviceAdditions []MobileDeviceSubsetItem   `xml:"mobile_device_additions>mobile_device,omitempty"`
-	MobileDeviceDeletions []MobileDeviceSubsetItem   `xml:"mobile_device_deletions>mobile_device,omitempty"`
+	MobileDevices         *[]MobileDeviceSubsetItem   `xml:"mobile_devices>mobile_device,omitempty"`
+	MobileDeviceAdditions *[]MobileDeviceSubsetItem   `xml:"mobile_device_additions>mobile_device,omitempty"`
+	MobileDeviceDeletions *[]MobileDeviceSubsetItem   `xml:"mobile_device_deletions>mobile_device,omitempty"`
 }
 
 // CreateUpdateResponse represents the response from Create/Update operations.

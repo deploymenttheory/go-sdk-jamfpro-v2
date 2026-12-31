@@ -33,13 +33,15 @@ type ComputerGroupItem struct {
 
 // RequestComputerGroup is the body for creating or updating a computer group.
 // The ID field is not included; the target is specified via the URL path.
+// A nil Computers is left out of the request; a pointer to an empty slice sends
+// an empty list.
 type RequestComputerGroup struct {
 	XMLName   xml.Name                 `xml:"computer_group"`
 	Name      string                   `xml:"name"`
 	IsSmart   bool                     `xml:"is_smart"`
 	Site      *models.SharedResourceSite `xml:"site,omitempty"`
 	Criteria  *CriteriaContainer       `xml:"criteria,omitempty"`
-	Computers []Computer               `xml:"computers>computer,omitempty"`
+	Computers *[]Computer               `xml:"computers>computer,omitempty"`
 }
 
 // CreateUpdateResponse represents the response from Create/Update operations.

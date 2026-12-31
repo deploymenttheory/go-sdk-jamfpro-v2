@@ -92,6 +92,7 @@ func TestUnit_Users_GetByEmail(t *testing.T) {
 	require.NotNil(t, resp)
 	assert.Equal(t, 1, resp.Results[0].ID)
 	assert.Equal(t, "admin", resp.Results[0].Name)
+	assert.Equal(t, "Administrator", resp.Results[0].FullName)
 }
 
 func TestUnit_Users_GetByEmail_EmptyEmail(t *testing.T) {

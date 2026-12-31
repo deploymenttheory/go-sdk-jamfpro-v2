@@ -32,7 +32,7 @@ func main() {
 	// Update the group
 	updateReq := &groups.RequestUpdateGroup{
 		GroupName:        existing.GroupName,
-		GroupDescription: "Updated description via Go SDK",
+		GroupDescription: new("Updated description via Go SDK"),
 	}
 
 	updated, resp, err := client.JamfProAPI.Groups.UpdateByIDV1(ctx, platformID, updateReq)

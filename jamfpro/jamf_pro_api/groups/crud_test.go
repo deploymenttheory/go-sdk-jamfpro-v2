@@ -229,7 +229,7 @@ func TestUnit_Groups_UpdateByIDV1(t *testing.T) {
 	svc := NewGroups(mock)
 	req := &RequestUpdateGroup{
 		GroupName:        "Updated Group Name",
-		GroupDescription: "Updated description",
+		GroupDescription: new("Updated description"),
 	}
 	result, resp, err := svc.UpdateByIDV1(context.Background(), "platform-1", req)
 
@@ -360,7 +360,7 @@ func TestUnit_Groups_UpdateByIDV1_SmartGroupCriteria(t *testing.T) {
 	svc := NewGroups(mock)
 	req := &RequestUpdateGroup{
 		GroupName:        "Updated Smart Group",
-		GroupDescription: "Updated smart group description",
+		GroupDescription: new("Updated smart group description"),
 		Criteria: []SubsetCriterion{
 			{
 				Name:         "Operating System Version",
@@ -396,7 +396,7 @@ func TestUnit_Groups_UpdateByIDV1_StaticGroupAssignments(t *testing.T) {
 	svc := NewGroups(mock)
 	req := &RequestUpdateGroup{
 		GroupName:        "Updated Static Group",
-		GroupDescription: "Updated static group description",
+		GroupDescription: new("Updated static group description"),
 		Assignments: []SubsetAssignment{
 			{
 				DeviceID: "device-1",
@@ -440,7 +440,7 @@ func TestUnit_Groups_UpdateByIDV1_OnlyDescription(t *testing.T) {
 
 	svc := NewGroups(mock)
 	req := &RequestUpdateGroup{
-		GroupDescription: "Only description updated",
+		GroupDescription: new("Only description updated"),
 	}
 	result, resp, err := svc.UpdateByIDV1(context.Background(), "platform-1", req)
 
